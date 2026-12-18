@@ -75,7 +75,7 @@ def read_image(path: str | Path) -> OcrResult:
     return OcrResult(words=words, lines=lines, mean_conf=round(mean_conf, 1))
 
 
-# ───────────────────────────── Step 2: noise filter + sentences ─────────────────────────────
+# Step 2: noise filter + sentences
 
 # Phone status bar tokens: clock "09:41", network "4G"/"LTE", battery "82%".
 STATUS_TOKEN = re.compile(r"^(\d{1,2}:\d{2}|[2345]G|LTE|5GE|\d{1,3}%)$")
@@ -180,7 +180,7 @@ def _sentences(paragraphs: list[list[str]]) -> list[str]:
     return [s for p in paragraphs if p for s in SENTENCE_END.split(" ".join(p))]
 
 
-# ─────────────────────── Step 3 + 4: where it comes from, quote cards ───────────────────────
+# Step 3 + 4: where it comes from, quote cards
 
 # "@varnholtwater - 9 Dec": the author line of a social post.
 HANDLE = re.compile(r"@\w+")

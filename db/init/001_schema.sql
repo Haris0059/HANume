@@ -10,7 +10,8 @@
 CREATE EXTENSION IF NOT EXISTS pg_trgm;   -- fuzzy text matching for retrieval
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- bcrypt hashes for demo users in the seed
 
--- ───────────────────────────── Reference data (sample pack) ─────────────────────────────
+
+-- Reference data (sample pack)
 
 CREATE TABLE publishers (
     publisher_id  TEXT PRIMARY KEY,                       -- P-1
@@ -55,7 +56,8 @@ CREATE TABLE tips (
     CONSTRAINT tip_has_content CHECK (claim_text IS NOT NULL OR attachment_path IS NOT NULL)
 );
 
--- ───────────────────────────── Accounts and billing ─────────────────────────────
+
+-- Accounts and billing
 
 CREATE TABLE plans (
     plan_id            TEXT PRIMARY KEY,                  -- free / school / newsroom
@@ -86,7 +88,8 @@ CREATE TABLE users (
 );
 CREATE UNIQUE INDEX users_email_lower_idx ON users (lower(email));
 
--- ───────────────────────────── Checks ─────────────────────────────
+
+-- Checks
 
 -- One check = one thing a user asked us to check (text, image, or both).
 CREATE TABLE checks (
@@ -174,7 +177,8 @@ CREATE TABLE ai_calls (
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ───────────────────────────── Views ─────────────────────────────
+
+-- Views
 
 -- Checks used this calendar month vs. the plan limit, per organisation.
 CREATE VIEW org_usage AS

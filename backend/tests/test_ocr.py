@@ -55,7 +55,7 @@ def test_words_have_boxes_and_point_to_their_line():
     assert "2.80" in result.lines[word.line]
 
 
-# ── Step 2: noise filter + sentences ──
+# Step 2: noise filter + sentences
 
 
 @pytest.mark.parametrize(
@@ -94,7 +94,7 @@ def test_lines_of_one_sentence_are_joined():
     assert "09:41 4G 82%" not in sentences
 
 
-# ── Step 3 + 4: where the image comes from, quote cards ──
+# Step 3 + 4: where it comes from, quote cards
 
 
 @pytest.fixture(scope="module")
