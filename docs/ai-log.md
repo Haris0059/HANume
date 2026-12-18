@@ -1,0 +1,19 @@
+# AI use log
+
+Hand-in. Card rule: *"AI tools like ChatGPT and Copilot are allowed for building. Log every use.
+Your team must understand and check its own work."*
+
+Claude Code adds rows automatically through the `ai-log` skill (`.claude/skills/ai-log/SKILL.md`).
+**Used ChatGPT, Copilot or anything else outside Claude Code?** Add a row yourself, or tell Claude
+"log that I used ChatGPT for X".
+
+Never delete or rewrite rows. To correct one, add a new row.
+
+| When | Who | Tool | Area | What the AI did | Files | How it was checked | Human decision |
+|---|---|---|---|---|---|---|---|
+| 2026-12-18 | Haris0059 | Claude Code (Opus 5.5) | infra | Set up the repo: folders, Docker Postgres + Adminer, README, `.gitignore`, `.editorconfig` | `docker-compose.yml`, `README.md`, `.env.example`, `frontend/`, `backend/`, `docs/`, `db/init/` | Started Postgres + Adminer, ran `select version()`, Adminer returned HTTP 200 | accepted |
+| 2026-12-18 | Haris0059 | Claude Code (Opus 5.5) | infra | Copied the team's `commit-message` skill into the repo | `.claude/skills/commit-message/SKILL.md` | Read by Haris | accepted |
+| 2026-12-18 | Haris0059 | Claude Code (Opus 5.5) | research | Reviewed Card 1, suggested the stack, the image checks and image reading | — | Checked against the card; later changed after reading the sample pack (see team log D9, D13) | changed: web search and ELA dropped |
+| 2026-12-18 | Haris0059 | Claude Code (Opus 5.5) | data | Committed the sample pack zip + unzip instructions | `data/sample-pack.zip`, `README.md`, `.gitignore` | Zip contents listed and text files read before committing | accepted |
+| 2026-12-18 | Haris0059 | Claude Code (Opus 5.5) | docs | Read the sample pack + images; wrote architecture, team log and test plan with expected verdicts | `docs/architecture.md`, `docs/team-log.md`, `docs/test-plan.md` | Claude compared each expected verdict with `sources.json`; **team has not checked the expected verdicts yet** | pending review |
+| 2026-12-18 09:20 | Haris0059 | Claude Code (Opus 5.5) | infra | Created the `ai-log` skill, this file and `CLAUDE.md` so every AI use gets logged | `.claude/skills/ai-log/SKILL.md`, `docs/ai-log.md`, `CLAUDE.md`, `docs/team-log.md`, `docs/README.md` | Read by Haris | pending review |

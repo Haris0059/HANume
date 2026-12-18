@@ -1,7 +1,7 @@
 # Team log
 
-Hand-in: **every decision and the reason behind it**, plus **every use of AI tools** (card rule).
-Add a row whenever you decide something or use an AI tool. Newest at the bottom.
+Hand-in: **every decision and the reason behind it**. AI tool use is in [`ai-log.md`](ai-log.md).
+Add a row whenever you decide something. Newest at the bottom.
 
 ## Decisions
 
@@ -23,13 +23,8 @@ Add a row whenever you decide something or use an AI tool. Newest at the bottom.
 | D14 | 2026-12-18 | Ambiguous dates (e.g. `04/03`) go to review instead of being guessed | Card: never invent a date; say when something is unclear | Team |
 | D15 | 2026-12-18 | Every AI call is stored in the `ai_calls` table | So we can explain every result (card: no result the team can't explain) | Team |
 | D16 | 2026-12-18 | Sample pack committed as `data/sample-pack.zip`; the unzipped folder is gitignored | Everyone has the same data after `git pull`; avoids two copies in git | Haris |
+| D17 | 2026-12-18 | Separate AI use log (`docs/ai-log.md`), filled by the `ai-log` skill + a `CLAUDE.md` rule | The card requires logging every AI use; logging automatically means nothing is forgotten under time pressure | Haris |
 
 ## AI tool use
 
-Card rule: log every use; the team must understand and check the output.
-
-| Date / time | Tool | Used for | What we checked / changed | Who |
-|---|---|---|---|---|
-| 2026-12-18 | Claude Code (Opus 5.5) | Repo setup: folders, `docker-compose.yml`, README, `.gitignore` | Started Postgres + Adminer and ran a query to confirm they work | Haris |
-| 2026-12-18 | Claude Code (Opus 5.5) | Reviewing the card, choosing the stack, first architecture | Changed after reading the sample pack (D9, D13) | Haris |
-| 2026-12-18 | Claude Code (Opus 5.5) | Reading the sample pack and images; drafting `architecture.md`, this log and `test-plan.md` | Expected verdicts in `test-plan.md` to be checked by the team against `sources.json` | Haris |
+Logged separately in [`ai-log.md`](ai-log.md) (card rule: log every use).
