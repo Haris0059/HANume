@@ -30,6 +30,7 @@ Add a row whenever you decide something. Newest at the bottom.
 | D21 | 2026-12-18 | Sample pack loaded by SQL in `db/init` (COPY + `pg_read_file`), not by a Python script | The DB is complete after `docker compose up`, with no backend needed; Anel can use it straight away | Haris |
 | D22 | 2026-12-18 | Business rules enforced in the DB as well as in code: evidence must reference a real sentence (FK), a finished check must have a verdict, needs_review must have a reason, anonymous publishers have `counts_as_evidence = false` | A bug in the code can't store an invented source or an unexplained review | Haris |
 | D23 | 2026-12-18 | Retrieval returns **sources**, then all their sentences are compared, not only the top sentence | Baseline test: search alone found the right sentence first for 12 of 17 text tips; FC-302 and FC-304 miss the sentence but find the right source (S-02, S-03) | Haris |
+| D24 | 2026-12-18 | Ruff (lint + format) runs on every commit through pre-commit | Same style for everyone without discussing it; catches real bugs (unused / undefined names) before they reach the branch | Haris |
 
 ## AI tool use
 

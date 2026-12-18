@@ -16,10 +16,23 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=9.2,<10"]
+dev = [
+    "pytest>=9.2,<10",
+    "ruff>=0.17.8,<0.18",
+    "pre-commit>=4.7,<5",
+]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W style, F real bugs (unused / undefined names), I import order, B likely bugs,
+# UP modern syntax, SIM simpler code, N naming
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N"]

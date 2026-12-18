@@ -62,6 +62,8 @@ Start with `data/sample-pack/README.md` and `FIELDS.md`. All people, places and 
 
 ## Workflow
 
+- **One-time after cloning:** `cd backend && uv sync && uv run pre-commit install`. From then on every commit runs Ruff (lint + format) on `backend/` and blocks it if something is wrong. Ruff fixes what it can; then `git add` and commit again.
+
 - Don't commit straight to `main` — branch per feature: `frontend/login-page`, `backend/auth`, `docs/architecture`
 - Open a PR, someone else gives it a quick look, merge
 - Pull `main` often to avoid big conflicts
