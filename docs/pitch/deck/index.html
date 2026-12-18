@@ -13,7 +13,6 @@
   --ink:#0f172a; --ink2:#1e293b; --mut:#475569; --mut2:#64748b; --line:#e2e8f0; --bg:#f8fafc;
   --red:#dc2626; --red50:#fef2f2; --green:#34c759; --greenInk:#1f9d45; --grey:#94a3b8;
   --sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;
-  --serif:ui-serif,'New York',Georgia,'Times New Roman',serif;
   --ease:cubic-bezier(0.22,1,0.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,7 +29,7 @@ body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased
 .note{display:none}
 
 .eyebrow{position:absolute;left:120px;top:104px;font-size:26px;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--blue)}
-h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84px;font-weight:700;letter-spacing:-2px;line-height:1.06;color:var(--ink)}
+h2{position:absolute;left:120px;top:150px;font-size:80px;font-weight:800;letter-spacing:-2.6px;line-height:1.06;color:var(--ink)}
 
 /* small logo, top right, on every slide but the first and last */
 #brandSm{position:absolute;right:110px;top:92px;display:flex;align-items:center;gap:14px;opacity:0;transition:opacity .45s ease;z-index:5}
@@ -54,7 +53,9 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 
 /* ---------- 1 · title */
 .s1 .big{position:absolute;left:120px;top:330px;font-size:200px}
-.s1 .line{position:absolute;left:126px;top:620px;width:1400px;font-family:var(--serif);font-size:64px;line-height:1.18;letter-spacing:-1px;color:var(--ink2)}
+.s1 .line{position:absolute;left:126px;top:600px;width:1400px;font-size:60px;font-weight:600;line-height:1.18;letter-spacing:-1.5px;color:var(--ink2)}
+.s1 .event{position:absolute;left:126px;top:820px;display:flex;align-items:center;gap:20px;font-size:34px;font-weight:700;color:var(--mut)}
+.s1 .event .pill{background:var(--blue);color:#fff;border-radius:999px;padding:10px 28px;font-weight:800}
 .s1 .line em{font-style:normal;color:var(--blue)}
 
 /* ---------- 2 · problem, simple */
@@ -122,12 +123,12 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 .num .s{margin-top:auto;font-size:21px;font-weight:600;color:var(--mut2);line-height:1.3}
 .num.hero{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 24px 60px rgba(0,113,227,.30)}
 .num.hero .s,.num.hero .n small{color:var(--blue200)}
-.num .g{color:var(--green)}
+
 .oos{position:absolute;left:120px;top:716px;width:1680px;padding:30px 40px;display:flex;align-items:center;gap:40px}
 .oos .l{font-size:30px;font-weight:800;width:480px;line-height:1.2}
 .oos .l small{display:block;font-size:22px;font-weight:600;color:var(--mut2);margin-top:6px}
 .oos .r{font-size:28px;font-weight:700;width:330px;line-height:1.25;color:var(--mut)}
-.oos .r b{display:block;color:var(--green);font-size:34px;font-weight:900}
+.oos .r b{display:block;color:var(--ink);font-size:34px;font-weight:900}
 .bar{flex:1;height:64px;display:flex;border-radius:14px;overflow:hidden}
 .bar > div{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;width:0;transition:width .2s}
 .on .bar > div{width:var(--w);transition:width 1.2s var(--ease) var(--d,0s)}
@@ -162,10 +163,12 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 
 /* ---------- 10 · team */
 .team3{position:absolute;left:120px;top:350px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.mem{padding:50px 44px;height:540px;display:flex;flex-direction:column;align-items:flex-start}
+.mem{padding:46px 44px;height:600px;display:flex;flex-direction:column;align-items:flex-start}
 .mem .av{width:150px;height:150px;border-radius:50%;background:var(--blue);color:#fff;font-size:76px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.mem h4{margin-top:40px;font-size:50px;font-weight:800;letter-spacing:-1.2px;line-height:1.05}
-.mem .role{margin-top:16px;font-size:34px;font-weight:800;color:var(--blue)}
+.mem h4{margin-top:32px;font-size:50px;font-weight:800;letter-spacing:-1.2px;line-height:1.05}
+.mem .role{margin-top:14px;font-size:34px;font-weight:800;color:var(--blue)}
+.mem .study{margin-top:26px;display:flex;flex-direction:column;gap:6px;font-size:27px;font-weight:600;color:var(--ink2)}
+.mem .study span{font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--mut2);margin-right:10px}
 .mem p{margin-top:auto;font-size:27px;font-weight:500;color:var(--mut);line-height:1.3}
 .s10 h2 .han b{color:var(--blue)}
 
@@ -173,7 +176,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 .s11{background:#1d1d1f;color:#fff}
 .s11 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .s11 .logo{color:#fff;font-size:120px} .s11 .logo b{color:var(--blueDark)}
-.s11 .big{margin-top:60px;font-family:var(--serif);font-size:78px;letter-spacing:-1.5px;line-height:1.12;max-width:1500px}
+.s11 .big{margin-top:60px;font-size:72px;font-weight:700;letter-spacing:-2px;line-height:1.12;max-width:1500px}
 .s11 .big em{font-style:normal;color:var(--blueDark)}
 .s11 .team{margin-top:70px;font-size:36px;font-weight:700;color:#a1a1a6}
 .s11 .team b{color:#fff;font-weight:900}
@@ -196,7 +199,8 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 <section class="slide s1">
   <div class="big rv"><span class="logo"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#0071e3"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span></div>
   <p class="line rv" style="--d:.25s">Before you share it, see <em>the sentence it came from</em>, or learn that there isn’t one.</p>
-  <div class="note">0:00–0:10. "This is FactCheck. Before you share it, see the sentence it came from, or learn that there isn't one."</div>
+  <div class="event rv" style="--d:.45s"><span class="pill">SaaS IBU Hackathon</span><span>December 2026</span></div>
+  <div class="note">0:00–0:10. "This is FactCheck, built for the SaaS IBU Hackathon. Before you share it, see the sentence it came from, or learn that there isn't one."</div>
 </section>
 
 <!-- 2 · THE PROBLEM, SIMPLE -->
@@ -284,8 +288,8 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
   <h2 class="rv">We ran every tip in the sample pack.</h2>
   <div class="nums">
     <div class="card num hero rv" style="--d:.1s"><div class="n">24<small>/24</small></div><div class="t">correct verdicts</div><div class="s">18 sample tips, the twist tip and 5 tests of our own</div></div>
-    <div class="card num rv" style="--d:.2s"><div class="n g">0</div><div class="t">invented sources or quotes</div><div class="s">Quotes come from the database by ID</div></div>
-    <div class="card num rv" style="--d:.3s"><div class="n g">0</div><div class="t">false alarms on real images</div><div class="s">Genuine screenshots, also re-saved as JPEG like chat apps do</div></div>
+    <div class="card num rv" style="--d:.2s"><div class="n">0</div><div class="t">invented sources or quotes</div><div class="s">Quotes come from the database by ID</div></div>
+    <div class="card num rv" style="--d:.3s"><div class="n">0</div><div class="t">false alarms on real images</div><div class="s">Genuine screenshots, also re-saved as JPEG like chat apps do</div></div>
     <div class="card num rv" style="--d:.4s"><div class="n">1<small>/2</small></div><div class="t">edited images found by pixel diff</div><div class="s">The other (a fake quote card) is still caught as contradicted by its text</div></div>
   </div>
   <div class="card oos rv" style="--d:.55s">
@@ -332,11 +336,11 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
   <div class="eyebrow">The team</div>
   <h2 class="rv"><span class="han">Team <b>H</b><b>A</b><b>N</b>ume</span></h2>
   <div class="team3">
-    <div class="card mem rv" style="--d:.1s"><div class="av">H</div><h4>Haris Skeledžija</h4><div class="role">Backend</div><p>Checking engine, image comparison, database.</p></div>
-    <div class="card mem rv" style="--d:.2s"><div class="av">A</div><h4>Anel Brčaninović</h4><div class="role">Frontend</div><p>Web app and browser add-on.</p></div>
-    <div class="card mem rv" style="--d:.3s"><div class="av">N</div><h4>Nadža Hasanović</h4><div class="role">Business</div><p>Business model, business plan and the pitch.</p></div>
+    <div class="card mem rv" style="--d:.1s"><div class="av">H</div><h4>Haris Skeledžija</h4><div class="role">Backend</div><div class="study"><div><span>Major</span>IT</div><div><span>Minor</span>Software Engineering</div></div><p>Checking engine, image comparison, database.</p></div>
+    <div class="card mem rv" style="--d:.2s"><div class="av">A</div><h4>Anel Brčaninović</h4><div class="role">Frontend</div><div class="study"><div><span>Major</span>IT</div><div><span>Minor</span>Software Engineering</div></div><p>Web app and browser add-on.</p></div>
+    <div class="card mem rv" style="--d:.3s"><div class="av">N</div><h4>Nadža Hasanović</h4><div class="role">Business</div><div class="study"><div><span>Major</span>IT</div><div><span>Minor</span>Business</div></div><p>Entrepreneurship and market: business model, plan and pitch.</p></div>
   </div>
-  <div class="note">3:40–3:50. "We are team HANume: Haris built the backend, Anel the frontend, and I did the business model and this pitch."</div>
+  <div class="note">3:40–3:50. "We are team HANume: Haris built the backend, Anel the frontend, and I did the business model and this pitch. We all study IT: Haris and Anel specialise in software engineering, I specialise in business."</div>
 </section>
 
 <!-- 11 · CLOSE -->
