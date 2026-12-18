@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { api } from '../../shared/api'
 import { useAuth } from '../../shared/auth'
 import { ResultCard, reviewLabel } from '../../shared/components/ResultCard'
-import { ButtonLink, Card, ErrorText, PageTitle, Spinner } from '../../shared/components/ui'
+import { ButtonLink, ErrorText, PageTitle, Spinner } from '../../shared/components/ui'
 import type { CheckResult } from '../../shared/types'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -33,26 +33,26 @@ export function CheckDetailPage({ id }: { id: number }) {
       {!check ? (
         !error && <Spinner />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
-          <Card className="p-6">
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_320px] lg:gap-0">
+          <div className="lg:pr-10">
             <ResultCard result={check} />
-          </Card>
-          <aside className="space-y-6">
+          </div>
+          <aside className="space-y-8 border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
             {check.input_text && (
-              <Card className="p-5">
-                <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">What was checked</p>
-                <p className="text-slate-900">“{check.input_text}”</p>
-              </Card>
+              <section>
+                <h2 className="mb-2 border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">What was checked</h2>
+                <p className="font-serif text-lg text-slate-900">“{check.input_text}”</p>
+              </section>
             )}
-            <Card className="p-5">
-              <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Details</p>
+            <section>
+              <h2 className="border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Details</h2>
               <dl className="divide-y divide-slate-100">
                 <Row label="Checked">{new Date(check.created_at).toLocaleString()}</Row>
                 <Row label="Claims">{check.claims.length}</Row>
                 <Row label="Sources cited">{new Set(check.claims.flatMap((c) => c.evidence.map((e) => e.source.source_id))).size}</Row>
                 <Row label="Status">{check.review ? reviewLabel(check.review.decision) : check.needs_review ? 'Waiting for review' : 'Done'}</Row>
               </dl>
-            </Card>
+            </section>
             <ButtonLink href="#/check" variant="secondary" size="lg" className="w-full">
               + New check
             </ButtonLink>
