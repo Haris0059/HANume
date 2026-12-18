@@ -58,4 +58,4 @@ Manual fact-checking desks are accurate but slow and expensive. General AI chatb
 | A wrong verdict damages trust | Code-enforced rules, human review for anything unclear, every result explainable |
 | Free users cost AI money | Daily limit on Free; a cache for repeated claims (the same viral claim is checked many times) |
 
-**Team HANume:** Haris, Nadza, Anel. Burch SaaS Hackathon, December 2026.
+**Team HANume:** Haris, Anel, Nadža. Burch SaaS Hackathon, December 2026.

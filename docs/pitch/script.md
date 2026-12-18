@@ -11,7 +11,7 @@ Speaker: Nadza. Demo driver: Haris or Anel. Times are cumulative.
 | 2:30–3:00 | **Why trust it** | "Our AI is not allowed to write quotes. It points to a sentence ID; the quote comes from our database. The verdict is computed by code. Anything unclear goes to a person. Every AI call is logged, so we can explain every result." |
 | 3:00–3:30 | **Business** | Free add-on for everyone, Pro €4.99/month when you need more. Newsrooms €249/month up to 10 people, then €29 per seat. Schools and universities €499/year. First step: 3 newsroom pilots. |
 | 3:30–3:50 | **Testing** | "We ran all 18 sample tips: __/18 correct, __/2 edited images found, **0 invented sources**." *(fill in from test-plan.md, numbers only from real results)* |
-| 3:50–4:00 | **Close** | "FactCheck doesn't guess. It shows the sentence, or says there isn't one. Team HANume, thank you." |
+| 3:50–4:00 | **Close** | "FactCheck doesn't guess. It shows the sentence, or says there isn't one. Team HANume: Haris, Anel, Nadža. Thank you." |
 
 ## Backup if the demo fails
 Pre-recorded screen capture of the same flow, plus screenshots in the slides.
