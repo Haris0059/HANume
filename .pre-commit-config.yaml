@@ -1,0 +1,18 @@
+# Runs on every `git commit`. One-time setup per person:  cd backend && uv run pre-commit install
+# Run on everything by hand:  cd backend && uv run pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check          # lint; fixes what it safely can, blocks the commit on the rest
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format         # formatting, like black
+        files: ^backend/
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files   # stops accidental commits of big files (e.g. uploads)
+        args: [--maxkb=1024]
+      - id: check-merge-conflict
+      - id: detect-private-key

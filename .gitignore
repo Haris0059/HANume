@@ -31,3 +31,6 @@ data/sample-pack/
 # Frontend builds
 frontend/dist-extension/
 *.tsbuildinfo
+# Backend uploads / overlays
+backend/storage/*
+!backend/storage/.gitkeep

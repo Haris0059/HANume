@@ -31,9 +31,10 @@ The sample pack's sources are made up and offline, and image *signals* go to a p
  ┌─────────────────────── FastAPI backend (Python) ───────────────────────┐
  │ /auth/*      register, login → JWT                                     │
  │ /api/checks  pipeline:                                                 │
- │   1. Read image (Claude vision) → transcript + claims       [AI]       │
- │   2. Split the tip into separate claims                     [AI]       │
- │   3. Match each claim to source sentences by ID              [AI]       │
+ │   1. Read image (Tesseract OCR) → words + boxes + structure [code]     │
+ │   2. Split the tip into separate claims                     [code]     │
+ │   3. Match claims to sentences: search + rules,             [code]     │
+ │      AI only for pairs the rules can't decide               [AI]       │
  │   4. Guards: IDs exist, publisher rules, numbers, dates     [code]     │
  │   5. Image check: pixel diff vs source screenshot +         [code]     │
  │      text diff vs source sentences                                     │
@@ -49,8 +50,9 @@ The sample pack's sources are made up and offline, and image *signals* go to a p
 
 | Part | Choice |
 |---|---|
-| Backend | Python 3.12, FastAPI, psycopg 3, Pillow, PyJWT, bcrypt |
-| AI | Claude API: `claude-sonnet-5-5` (vision + forced tool calls for JSON). **No web search** |
+| Backend | Python 3.12, FastAPI, psycopg 3, Pillow, PyJWT, bcrypt, uv, Ruff |
+| OCR | Tesseract 5 (`pytesseract.image_to_data`: words, boxes, confidence) |
+| AI | Claude API: `claude-sonnet-5-5`, forced tool calls for JSON. Only the stance fallback (and an optional OCR second opinion). **No web search** |
 | Frontend | React + Vite + TypeScript + Tailwind |
 | Extension | Chrome Manifest V3: context menu + side panel, token in `chrome.storage.local` |
 | Database | PostgreSQL 17 in Docker (local, one per developer) |
@@ -62,12 +64,22 @@ The sample pack's sources are made up and offline, and image *signals* go to a p
 `POST /api/checks` takes `text` and/or an `image` (upload) or `image_url` (from the extension).
 Text and image can both be present, as in FC-302: "Bus fares are going up 40% in January!!" plus a screenshot.
 
-### 4.2 Read the image (AI)
-Claude vision with a forced tool call returns:
-`transcript` (text copied exactly), `claims[]`, `attributed_to`, `visible_url`, `publisher_shown`, `unclear`.
-Prompt rule: copy what is visible. Unreadable parts go in `unclear`, never guessed.
+### 4.2 Read the image (Tesseract OCR, our own code)
+`pytesseract.image_to_data` gives every word with its box and confidence. Our code then:
+- **Finds the source:** the URL line is matched to `sources.url` (FC-302 → S-02), else the domain to `publishers.website`.
+- **Drops noise:** phone status line (`09:41 4G 82%`), social counters (`128 replies …`), the quote mark (read as `66`).
+- **Quote cards:** splits the quote from the signature (name + title) for the person check.
+- **Confidence:** mean word confidence → `checks.ocr_confidence`; low confidence → finding `low_ocr_confidence` + review.
 
-### 4.3 Match claims to sources (AI, constrained)
+Tested on the 5 sample images: all claim text read correctly, mean confidence 90–95. Claude vision is only an
+optional second opinion when OCR confidence is low.
+
+### 4.3 Match claims to sources: rules first, AI as fallback
+
+Our own engine first: Postgres full-text search finds candidate sentences, then rules compare numbers,
+dates, negation and direction words (see [`backend-plan.md`](backend-plan.md)). The AI below is only asked
+about candidates the rules can't decide.
+
 The sample pack is small (10 sources, about 30 sentences), so **all sentences go into the prompt with IDs**
 (`S-02#1`). Claude must answer with a forced tool call:
 
@@ -153,6 +165,7 @@ Result of `POST /api/checks`:
   "claims": [{
     "claim": "Bus fares go up 40% in January",
     "verdict": "contradicted",
+    "reasons": ["Claim says 40%, S-02#1 says 4 percent: numbers differ"],
     "evidence": [{
       "sentence_id": "S-02#1", "stance": "contradicts", "counted": true,
       "quote": "This is a rise of 4 percent.",
@@ -172,11 +185,13 @@ Result of `POST /api/checks`:
 backend/    app/main.py, app/auth.py, app/pipeline/{read_image,match,guards,image_diff}.py, scripts/seed.py
 frontend/   one Vite project: web app (src/web) + Chrome extension (src/extension, builds to dist-extension/),
             shared code in src/shared (API client, result card, login, plans)
+backend/    app/{main,api,models,db,auth,config}.py, app/engine/{check,ocr,facts,match,ai,verdict,image_diff}.py
+frontend/   React web app (login, history, review queue)
+extension/  manifest.json, background.js, sidepanel.html/js
 data/       sample-pack.zip (unzip → data/sample-pack/)
 docs/       architecture.md, team-log.md, test-plan.md, business plan, pitch
 ```
 
 ## 8. Open questions
 - Sign in with Google: needed, or is email + password enough? (Currently email + password.)
-- Who owns which part (frontend / backend / docs)?
 - Does the hackathon provide Anthropic API credits?

@@ -21,8 +21,8 @@ docker-compose.yml   local PostgreSQL + Adminer
 | Area     | Owner |
 |----------|-------|
 | Frontend | Anel  |
-| Backend  | TBD   |
-| Docs     | TBD   |
+| Backend  | Haris |
+| Docs     | Nadza |
 
 ## Getting started
 
@@ -32,6 +32,7 @@ Requirements: Git, Docker (with Docker Compose).
 git clone git@github.com:Haris0059/HANume.git
 cd HANume
 cp .env.example .env
+unzip data/sample-pack.zip -d data/   # before the first start: the DB seed reads it
 docker compose up -d
 ```
 
@@ -60,6 +61,8 @@ unzip data/sample-pack.zip -d data/
 Start with `data/sample-pack/README.md` and `FIELDS.md`. All people, places and websites in it are made up.
 
 ## Workflow
+
+- **One-time after cloning:** `cd backend && uv sync && uv run pre-commit install`. From then on every commit runs Ruff (lint + format) on `backend/` and blocks it if something is wrong. Ruff fixes what it can; then `git add` and commit again.
 
 - Don't commit straight to `main` — branch per feature: `frontend/login-page`, `backend/auth`, `docs/architecture`
 - Open a PR, someone else gives it a quick look, merge
