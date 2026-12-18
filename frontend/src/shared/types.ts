@@ -49,6 +49,10 @@ export interface Evidence {
   counted: boolean
   /** Always loaded from the database by sentence_id, never written by the AI. */
   quote: string
+  /** Why this sentence supports or contradicts, in plain words. Missing in the fake API. */
+  reason?: string
+  /** rules = our own code decided; ai = the AI step (only for what the rules left open). */
+  decided_by?: 'rules' | 'ai'
   source: SourceRef
 }
 

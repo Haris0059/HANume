@@ -91,12 +91,23 @@ class ChoosePlanIn(BaseModel):
 # Checks
 
 
+class SourceRefOut(BaseModel):
+    source_id: str
+    title: str
+    publisher: str
+    kind: str  # public body / news outlet / anonymous website
+    url: str
+    published_at: date
+
+
 class EvidenceOut(BaseModel):
     sentence_id: str
     stance: str  # supports / contradicts
-    counted: bool
-    quote: str
-    source: SourceOut
+    counted: bool  # False: anonymous website, shown but not used for the verdict
+    quote: str  # loaded from source_sentences by sentence_id, never written by the engine or AI
+    reason: str  # "Claim says 40%, S-02#1 says 4 percent: numbers differ"
+    decided_by: str  # rules / ai
+    source: SourceRefOut
 
 
 class ClaimOut(BaseModel):

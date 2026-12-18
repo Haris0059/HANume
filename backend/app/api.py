@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
+import anthropic
 import psycopg
 from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
@@ -12,12 +13,16 @@ from PIL import Image, UnidentifiedImageError
 from app import db
 from app.auth import CurrentUser, UserOrGuest, check_password, create_token, hash_password
 from app.config import get_settings
-from app.engine.check import check_image
-from app.engine.facts import split_claims
+from app.engine.ai import Ai
+from app.engine.check import check_claims, check_image, claims_to_check
+from app.engine.check import image_reasons as check_reasons
+from app.engine.match import Index
+from app.engine.verdict import ClaimVerdict, overall
 from app.models import (
     CheckOut,
     ChoosePlanIn,
     ClaimOut,
+    EvidenceOut,
     ImageFindingOut,
     LoginIn,
     PlanOut,
@@ -25,6 +30,7 @@ from app.models import (
     ReviewIn,
     ReviewOut,
     SourceOut,
+    SourceRefOut,
     TipOut,
     TokenOut,
     UsageOut,
@@ -154,8 +160,8 @@ def create_check(
 ):
     """
     Text and/or an uploaded image, from a logged-in user or a guest (Free plan). The image goes
-    through OCR, source detection and the pixel diff. Claim matching is not built yet: every
-    claim comes back as "no evidence, needs review".
+    through OCR, source detection and the pixel diff; the claims through the matching engine
+    (rules first, the AI only for what they leave open, when an API key is set).
     """
     text = (text or "").strip() or None
     if image_url and image is None:
@@ -169,21 +175,20 @@ def create_check(
     _check_limit(user, guest_id, image is not None)
 
     s = get_settings()
-    claims = [_unmatched(c) for c in split_claims(text)] if text else []
+    publishers, sources = db.reference()
     findings: list[dict] = []
-    reasons = ["Matching engine not built yet"]
-    transcript = image_path = ocr_confidence = None
+    image_reasons: list[str] = []
+    transcript = image_path = ocr_confidence = image_text = None
 
     if image is not None:
         saved = _save_upload(image, s.storage_dir / "uploads")
         image_path = f"uploads/{saved.name}"
-        publishers, sources = db.reference()
         result = check_image(
             saved, publishers, sources, s.pack_dir, s.storage_dir / "overlays" / saved.name
         )
         transcript = result.transcript
         ocr_confidence = result.text.ocr_confidence
-        claims += [_unmatched(c) for line in result.text.claims for c in split_claims(line)]
+        image_text = result.text
         for f in result.findings:
             findings.append(
                 {
@@ -197,10 +202,16 @@ def create_check(
                     "overlay_path": f.overlay and f"overlays/{f.overlay.name}",
                 }
             )
-        if result.findings:
-            reasons.insert(0, "The screenshot differs from the published page")
-        if result.skipped:
-            reasons.append(f"Pixel diff skipped: {result.skipped}")
+        image_reasons = check_reasons(result)
+
+    ai = Ai(anthropic.Anthropic(api_key=s.anthropic_api_key)) if s.anthropic_api_key else None
+    claims = check_claims(
+        claims_to_check(text, image_text),
+        Index(publishers, sources),
+        s.pack_date,
+        ai.ask if ai else None,
+    )
+    result_all = overall(claims, image_reasons)
 
     check_id = db.save_check(
         {
@@ -213,12 +224,13 @@ def create_check(
             "page_url": page_url,
             "transcript": transcript,
             "ocr_confidence": ocr_confidence,
-            "verdict": "no_evidence",
-            "needs_review": True,
-            "review_reason": "; ".join(reasons),
+            "verdict": result_all.verdict,
+            "needs_review": result_all.needs_review,
+            "review_reason": result_all.review_reason,
         },
-        claims,
+        [_claim_row(c) for c in claims],
         findings,
+        [vars(call) for call in ai.calls] if ai else [],
     )
     return _check_out(db.check_by_id(check_id))
 
@@ -290,7 +302,25 @@ def _check_out(row: dict) -> CheckOut:
                 claim=c["claim_text"],
                 verdict=c["verdict"],
                 reasons=c["reasons"],
-                evidence=[],
+                evidence=[
+                    EvidenceOut(
+                        sentence_id=e["sentence_id"],
+                        stance=e["stance"],
+                        counted=e["counted"],
+                        quote=e["quote"],
+                        reason=e["reason"],
+                        decided_by=e["decided_by"],
+                        source=SourceRefOut(
+                            source_id=e["source_id"],
+                            title=e["title"],
+                            publisher=e["publisher"],
+                            kind=e["publisher_kind"],
+                            url=e["url"],
+                            published_at=e["published_at"],
+                        ),
+                    )
+                    for e in c["evidence"]
+                ],
                 unclear=c["unclear"],
             )
             for c in row["claims"]
@@ -305,12 +335,13 @@ def _check_out(row: dict) -> CheckOut:
     )
 
 
-def _unmatched(claim: str) -> dict:
+def _claim_row(c: ClaimVerdict) -> dict:
     return {
-        "claim": claim,
-        "verdict": "no_evidence",
-        "reasons": ["Matching not built yet"],
-        "unclear": None,
+        "claim": c.claim,
+        "verdict": c.verdict,
+        "reasons": c.reasons,
+        "unclear": c.unclear,
+        "evidence": [vars(e) for e in c.evidence],
     }
 
 

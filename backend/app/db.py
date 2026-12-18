@@ -151,8 +151,10 @@ def set_plan(user: dict, plan_id: str, has_review_queue: bool) -> None:
 # Checks
 
 
-def save_check(check: dict, claims: list[dict], findings: list[dict]) -> int:
-    """One check with its claims and image findings, in one transaction."""
+def save_check(
+    check: dict, claims: list[dict], findings: list[dict], ai_calls: list[dict] = ()
+) -> int:
+    """One check with its claims, evidence, image findings and AI calls, in one transaction."""
     with pool.connection() as conn, conn.transaction():
         row = conn.execute(
             """INSERT INTO checks (org_id, user_id, guest_id, origin, input_text, image_path,
@@ -165,12 +167,29 @@ def save_check(check: dict, claims: list[dict], findings: list[dict]) -> int:
             check,
         ).fetchone()
         for n, c in enumerate(claims):
-            conn.execute(
+            claim_row = conn.execute(
                 """INSERT INTO check_claims
                        (check_id, position, claim_text, verdict, unclear, reasons)
-                   VALUES (%s, %s, %s, %s, %s, %s)""",
+                   VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
                 (row["id"], n, c["claim"], c["verdict"], c["unclear"], c["reasons"]),
-            )
+            ).fetchone()
+            for e in c["evidence"]:
+                # sentence_id is a foreign key: a sentence that doesn't exist can't be saved.
+                conn.execute(
+                    """INSERT INTO evidence (claim_id, sentence_id, stance, decided_by, counted,
+                                             reason, match_score)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s)
+                       ON CONFLICT (claim_id, sentence_id) DO NOTHING""",
+                    (
+                        claim_row["id"],
+                        e["sentence_id"],
+                        e["stance"],
+                        e["decided_by"],
+                        e["counted"],
+                        e["reason"],
+                        e["score"],
+                    ),
+                )
         for f in findings:
             conn.execute(
                 """INSERT INTO image_findings (check_id, kind, compared_source_id, detail, regions,
@@ -183,6 +202,22 @@ def save_check(check: dict, claims: list[dict], findings: list[dict]) -> int:
                     f["detail"],
                     Jsonb(f["regions"]),
                     f["overlay_path"],
+                ),
+            )
+        for a in ai_calls:
+            conn.execute(
+                """INSERT INTO ai_calls (check_id, step, model, prompt, response, input_tokens,
+                                         output_tokens, error)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                (
+                    row["id"],
+                    a["step"],
+                    a["model"],
+                    a["prompt"],
+                    Jsonb(a["response"]),
+                    a["input_tokens"],
+                    a["output_tokens"],
+                    a["error"],
                 ),
             )
     return row["id"]
@@ -206,6 +241,17 @@ def checks(where: str, params: tuple) -> list[dict]:
         "SELECT * FROM check_claims WHERE check_id = ANY(%s) ORDER BY check_id, position", (ids,)
     )
     findings = _all("SELECT * FROM image_findings WHERE check_id = ANY(%s) ORDER BY id", (ids,))
+    # The quote always comes from source_sentences, by ID: never from what the engine or AI wrote.
+    evidence = _all(
+        """SELECT e.claim_id, e.sentence_id, e.stance, e.counted, e.reason, e.decided_by,
+                  sc.text AS quote, sc.source_id, sc.title, sc.publisher, sc.publisher_kind,
+                  sc.url, sc.published_at
+           FROM evidence e JOIN sentence_context sc USING (sentence_id)
+           WHERE e.claim_id = ANY(%s) ORDER BY e.claim_id, e.counted DESC, e.id""",
+        ([c["id"] for c in claims],),
+    )
+    for c in claims:
+        c["evidence"] = [e for e in evidence if e["claim_id"] == c["id"]]
     for r in rows:
         r["claims"] = [c for c in claims if c["check_id"] == r["id"]]
         r["findings"] = [f for f in findings if f["check_id"] == r["id"]]
