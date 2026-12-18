@@ -8,6 +8,7 @@ Hackathon project — Haris, Nadza, Anel.
 frontend/        UI (stack TBD)
 backend/         API / server (stack TBD)
 docs/            architecture, decisions, pitch material
+data/            sample-pack.zip — official hackathon sample data
 db/init/         SQL run on first DB start (schema / seed)
 docker-compose.yml   local PostgreSQL + Adminer
 ```
@@ -42,6 +43,18 @@ docker compose logs -f db  # DB logs
 docker compose down        # stop (data kept)
 docker compose down -v     # stop + wipe data
 ```
+
+## Sample data
+
+The hackathon sample pack (claims, sources, publishers, images) is in `data/sample-pack.zip`.
+Unzip it once after cloning — the unzipped folder is gitignored:
+
+```bash
+unzip data/sample-pack.zip -d data/
+# -> data/sample-pack/README.md, FIELDS.md, claims.csv, sources.json, publishers.csv, images/, source-images/
+```
+
+Start with `data/sample-pack/README.md` and `FIELDS.md`. All people, places and websites in it are made up.
 
 ## Workflow
 
