@@ -1,15 +1,21 @@
 // Shapes of the backend API (docs/architecture.md, section 6) + the pricing fields the frontend needs.
 
-export type Role = 'user' | 'reviewer'
-export type PlanId = 'free' | 'pro' | 'newsroom'
+export type Role = 'user' | 'reviewer' | 'admin'
+export type PlanId = 'free' | 'pro' | 'newsroom' | 'school'
+export type LimitPeriod = 'day' | 'month'
 
-/** Plan + checks used this month. For a guest (no login) the plan is always Free. */
+/** Plan + checks used in the plan's period (Free: today, others: this month). Guests are always on Free. */
 export interface Usage {
   plan: PlanId
-  /** Checks used in the current calendar month. */
+  /** day or month: the window checks_used counts in. Missing → the plan's limit_period. */
+  period?: LimitPeriod
+  /** Checks used in the current period. */
   checks_used: number
-  /** Monthly limit; null = unlimited. */
+  /** Limit per period; null = unlimited. */
   checks_limit: number | null
+  /** Image checks used / allowed in the period (Free: 3 a day); null = no extra cap. */
+  image_checks_used?: number
+  image_checks_limit?: number | null
 }
 
 export interface User extends Usage {
@@ -95,8 +101,14 @@ export interface CheckInput {
 export interface Plan {
   id: PlanId
   name: string
-  price_eur_month: number
+  price_eur: number
+  billing_period: 'month' | 'year'
   checks_limit: number | null
+  image_checks_limit: number | null
+  limit_period: LimitPeriod
+  /** null = every member */
+  reviewer_seats: number | null
+  has_review_queue: boolean
   for_who: string
   features: string[]
 }

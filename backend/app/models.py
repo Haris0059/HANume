@@ -1,6 +1,7 @@
 """JSON in and out of the API: the contract with the frontend."""
 
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -10,7 +11,7 @@ from pydantic import BaseModel, Field
 class RegisterIn(BaseModel):
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str = Field(min_length=8)
-    display_name: str = Field(min_length=1)
+    display_name: str | None = None  # the web app only asks for email + password
 
 
 class LoginIn(BaseModel):
@@ -18,14 +19,22 @@ class LoginIn(BaseModel):
     password: str
 
 
-class UserOut(BaseModel):
+class UsageOut(BaseModel):
+    plan: str
+    period: str  # day / month: the window checks_used counts in
+    checks_used: int
+    checks_limit: int | None  # None = unlimited
+    image_checks_used: int
+    image_checks_limit: int | None  # part of checks_limit; None = no extra cap
+
+
+class UserOut(UsageOut):
     id: int
     email: str
     display_name: str
-    role: str
+    role: str  # user / reviewer / admin
     org_id: int
     org_name: str
-    plan_id: str
 
 
 class TokenOut(BaseModel):
@@ -61,13 +70,22 @@ class TipOut(BaseModel):
     attachment_path: str | None
 
 
-class BillingOut(BaseModel):
-    plan_id: str
+class PlanOut(BaseModel):
+    id: str
     name: str
-    price_eur_month: float
-    checks_per_month: int | None
-    checks_this_month: int
+    price_eur: float
+    billing_period: str  # month / year
+    checks_limit: int | None
+    image_checks_limit: int | None
+    limit_period: str  # day / month
+    reviewer_seats: int | None  # None = every member
     has_review_queue: bool
+    for_who: str
+    features: list[str]
+
+
+class ChoosePlanIn(BaseModel):
+    plan: str
 
 
 # Checks
@@ -95,8 +113,20 @@ class ImageFindingOut(BaseModel):
     overlay_url: str | None
 
 
+class ReviewOut(BaseModel):
+    decision: str
+    note: str
+    reviewer_email: str
+    created_at: datetime
+
+
+class ReviewIn(BaseModel):
+    decision: Literal["confirm", "change_verdict", "send_to_reporter"]
+    note: str = ""
+
+
 class CheckOut(BaseModel):
-    id: int | None  # None while checks are not saved yet
+    id: int
     created_at: datetime
     status: str
     input_text: str | None
@@ -107,4 +137,4 @@ class CheckOut(BaseModel):
     transcript: str | None
     claims: list[ClaimOut]
     image_findings: list[ImageFindingOut]
-    review: None = None  # reviews are not built yet
+    review: ReviewOut | None

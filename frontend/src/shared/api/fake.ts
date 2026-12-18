@@ -12,7 +12,7 @@ import sources from '../../../../data/sample-pack/sources.json'
 import publishersCsv from '../../../../data/sample-pack/publishers.csv?raw'
 import claimsCsv from '../../../../data/sample-pack/claims.csv?raw'
 import { getGuestId, type Api } from './index'
-import { PLANS, planById } from '../plans'
+import { PLANS, periodWord, planById } from '../plans'
 import { getItem, setItem } from '../storage'
 import {
   ApiError,
@@ -245,6 +245,8 @@ interface Db {
 
 const DB_KEY = 'fc_fake_db'
 const thisMonth = () => new Date().toISOString().slice(0, 7)
+/** Key of the plan's current period: the day for Free (10 a day), the month otherwise. */
+const periodKey = (plan: string) => (planById(plan).limit_period === 'day' ? new Date().toISOString().slice(0, 10) : thisMonth())
 
 async function hash(pw: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw))
@@ -284,7 +286,7 @@ async function auth(db: Db, token: string) {
   const id = db.tokens[token]
   const u = db.users.find((x) => x.id === id)
   if (!u) throw new ApiError(401, 'Please log in again')
-  if (u.month !== thisMonth()) (u.month = thisMonth()), (u.checks_used = 0)
+  if (u.month !== periodKey(u.plan)) (u.month = periodKey(u.plan)), (u.checks_used = 0)
   return u
 }
 
@@ -292,8 +294,8 @@ async function auth(db: Db, token: string) {
 async function guestUsage(db: Db) {
   const id = await getGuestId()
   db.guests ??= {}
-  const g = (db.guests[id] ??= { month: thisMonth(), checks_used: 0 })
-  if (g.month !== thisMonth()) (g.month = thisMonth()), (g.checks_used = 0)
+  const g = (db.guests[id] ??= { month: periodKey('free'), checks_used: 0 })
+  if (g.month !== periodKey('free')) (g.month = periodKey('free')), (g.checks_used = 0)
   return { id, g }
 }
 
@@ -328,7 +330,7 @@ export const fakeApi: Api = {
       plan: free.id,
       checks_used: 0,
       checks_limit: free.checks_limit,
-      month: thisMonth(),
+      month: periodKey('free'),
     }
     db.users.push(u)
     const token = newToken(db, u.id)
@@ -376,8 +378,8 @@ export const fakeApi: Api = {
       throw new ApiError(
         402,
         u
-          ? `You have used all ${limit} checks of the ${planById(u.plan).name} plan this month`
-          : `You have used all ${limit} free checks this month. Create an account and pick a plan for more`,
+          ? `You have used all ${limit} checks of the ${planById(u.plan).name} plan ${periodWord(planById(u.plan).limit_period)}`
+          : `You have used all ${limit} free checks today. Create an account and pick a plan for more`,
       )
 
     await wait(700) // feels like a real request

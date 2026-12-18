@@ -6,7 +6,7 @@ Run automatically, in order, **once**: the first time the database volume is cre
 |---|---|
 | `001_schema.sql` | All tables, indexes, constraints and views |
 | `002_seed_sample_pack.sql` | Loads `data/sample-pack/` (publishers, sources, sentences, tips). Skips with a NOTICE if the pack isn't unzipped |
-| `003_seed_app.sql` | Plans (placeholder prices), 3 organisations, 5 demo users (password `demo1234`) |
+| `003_seed_app.sql` | Plans Free / Pro / Newsroom / School from `docs/pricing.md` (team assumptions), 3 organisations, 5 demo users (password `demo1234`) |
 
 Changed a file, or unzipped the pack after the first start? Reset:
 
