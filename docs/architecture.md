@@ -182,6 +182,9 @@ Result of `POST /api/checks`:
 ## 7. Repo layout (planned)
 
 ```
+backend/    app/main.py, app/auth.py, app/pipeline/{read_image,match,guards,image_diff}.py, scripts/seed.py
+frontend/   one Vite project: web app (src/web) + Chrome extension (src/extension, builds to dist-extension/),
+            shared code in src/shared (API client, result card, login, plans)
 backend/    app/{main,api,models,db,auth,config}.py, app/engine/{check,ocr,facts,match,ai,verdict,image_diff}.py
 frontend/   React web app (login, history, review queue)
 extension/  manifest.json, background.js, sidepanel.html/js
