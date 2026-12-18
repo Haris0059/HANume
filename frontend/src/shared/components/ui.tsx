@@ -81,6 +81,19 @@ const ICONS = {
     </>
   ),
   check: <path d="m5.5 12.5 4 4 9-9" />,
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.8" />
+      <path d="m20.5 15.5-4.5-4.5-8.5 8.5" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2" />
+    </>
+  ),
   external: (
     <>
       <path d="M14 5h5v5M19 5l-8 8" />
@@ -103,12 +116,13 @@ export const linkClass =
   'focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 ${className}`}>{children}</div>
+  // A plain page section: no frame. Pages draw lines between sections where they need them.
+  return <div className={className}>{children}</div>
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null
-  return <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{children}</p>
+  return <p className="border-l-4 border-red-500 bg-red-50 px-3 py-2 text-sm text-red-700">{children}</p>
 }
 
 export function DemoBanner() {

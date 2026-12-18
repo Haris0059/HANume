@@ -69,17 +69,10 @@ function Panel() {
   return (
     <div className="min-h-screen">
       <DemoBanner />
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
-        {showLogin && !user ? (
-          <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setShowLogin(false)}>
-            <Icon name="back" />
-            Back to checking
-          </Button>
-        ) : (
-          <h1>
-            <Logo />
-          </h1>
-        )}
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur">
+        <h1>
+          <Logo />
+        </h1>
         <div className="flex items-center gap-1">
           {user ? (
             <>
@@ -104,23 +97,36 @@ function Panel() {
         </div>
       </header>
 
-      <main className="space-y-4 p-4">
+      <main>
         {showLogin && !user ? (
-          <div className="space-y-4 motion-safe:animate-fade-in-up">
+          <div className="space-y-5 p-4 motion-safe:animate-fade-in-up">
+            <button
+              onClick={() => setShowLogin(false)}
+              className="group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-all duration-200 hover:bg-slate-50 hover:text-slate-900 hover:ring-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-200 group-hover:bg-indigo-600 group-hover:text-white motion-safe:group-hover:-translate-x-0.5">
+                <Icon name="back" className="h-4 w-4" />
+              </span>
+              Back to checking
+            </button>
             <p className="text-sm text-slate-600">An account keeps your history and lets you upgrade your plan. You can check without one.</p>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="border-t border-slate-200 pt-5">
               <LoginForm />
             </div>
           </div>
         ) : (
           <>
             {usage && <UsageMeter usage={usage} guest={!user} onUpgrade={() => void openWeb('pricing')} />}
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <section className="p-4">
               <CheckForm onResults={setResults} onUpgrade={() => void openWeb('pricing')} prefill={prefill} autoSubmit />
-            </div>
-            {results.length > 0 && <CheckedResults items={results} cardClass="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm" />}
+            </section>
+            {results.length > 0 && (
+              <section className="border-t-8 border-slate-100 p-4">
+                <CheckedResults items={results} />
+              </section>
+            )}
             {results.length > 0 && !user && (
-              <div className="flex items-center gap-3 rounded-xl bg-indigo-50 px-3.5 py-3 ring-1 ring-inset ring-indigo-200">
+              <div className="flex items-center gap-3 border-t border-indigo-100 bg-indigo-50 px-4 py-3">
                 <p className="flex-1 text-xs text-indigo-900">Want to keep this check? A free account saves your history.</p>
                 <Button size="sm" onClick={() => setShowLogin(true)}>
                   Sign up / Log in
@@ -128,7 +134,7 @@ function Panel() {
               </div>
             )}
             {results.length === 0 && (
-              <p className="text-center text-xs text-slate-500">Tip: select text or right-click an image on any page and choose “Check with FactCheck”.</p>
+              <p className="px-4 pb-4 text-center text-xs text-slate-500">Tip: select text or right-click an image on any page and choose “Check with FactCheck”.</p>
             )}
           </>
         )}

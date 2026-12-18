@@ -198,7 +198,7 @@ export function Header({ page }: { page: string }) {
           <div className="hidden sm:block">
             <UsagePill />
           </div>
-          {user && user.plan !== 'newsroom' && page !== 'pricing' && (
+          {user && user.plan === 'free' && page !== 'pricing' && (
             <ButtonLink href="#/pricing" variant="upgrade" className="duration-500">
               <Icon name="sparkle" className="h-4 w-4" />
               Upgrade

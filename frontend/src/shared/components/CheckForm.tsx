@@ -3,7 +3,7 @@ import { api } from '../api'
 import { emitChecksChanged } from '../events'
 import { useAuth } from '../auth'
 import { ApiError, type CheckInput, type CheckResult } from '../types'
-import { Button, ErrorText, Spinner } from './ui'
+import { Button, ErrorText, Icon, Spinner } from './ui'
 
 export interface Prefill {
   text?: string
@@ -13,11 +13,28 @@ export interface Prefill {
   nonce?: number
 }
 
-/** One result, and which part of the input it is about (only set when text and image were checked separately). */
+/** One result, and which part of the input it is about ("Your text", "Image 2 · card.png"); null when there was only one. */
 export interface Checked {
-  part: 'text' | 'image' | null
+  label: string | null
   result: CheckResult
 }
+
+/** How many images one submit may hold. Each image is its own check. */
+export const MAX_IMAGES = 5
+
+interface Attached {
+  id: string
+  file?: File
+  url?: string
+  /** Object URL (file) or the page URL (right-click menu), for the thumbnail. */
+  preview: string
+  name: string
+}
+
+let seq = 0
+const fromFile = (file: File): Attached => ({ id: `f${++seq}`, file, preview: URL.createObjectURL(file), name: file.name || 'Pasted image' })
+const fromUrl = (url: string): Attached => ({ id: `u${++seq}`, url, preview: url, name: url.split('/').pop()?.split('?')[0] || 'Image from the page' })
+const release = (a: Attached) => a.file && URL.revokeObjectURL(a.preview)
 
 export function CheckForm({
   onResults,
@@ -36,38 +53,44 @@ export function CheckForm({
 }) {
   const { token, refresh } = useAuth()
   const [text, setText] = useState('')
-  const [file, setFile] = useState<File | null>(null)
-  const [imageUrl, setImageUrl] = useState<string | null>(null)
-  const [preview, setPreview] = useState<string | null>(null)
+  const [images, setImages] = useState<Attached[]>([])
+  const [note, setNote] = useState('')
   const [error, setError] = useState<{ msg: string; limit: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    if (!file) return
-    const u = URL.createObjectURL(file)
-    setPreview(u)
-    return () => URL.revokeObjectURL(u)
-  }, [file])
+  // Free the thumbnails' object URLs when the form goes away.
+  const imagesRef = useRef(images)
+  imagesRef.current = images
+  useEffect(() => () => imagesRef.current.forEach(release), [])
 
-  /** Text and image together are checked as two separate checks, so neither is silently ignored. */
-  async function run(text: string, image: { file?: File; url?: string }, page_url?: string) {
-    const hasText = !!text.trim()
-    const hasImage = !!(image.file || image.url)
-    const jobs: { part: Checked['part']; input: CheckInput }[] = []
-    const imageInput: CheckInput = { image: image.file, image_url: image.file ? undefined : image.url, page_url }
-    if (hasText && hasImage) jobs.push({ part: 'text', input: { text, page_url } }, { part: 'image', input: imageInput })
-    else if (hasImage) jobs.push({ part: null, input: imageInput })
-    else if (hasText) jobs.push({ part: null, input: { text, page_url } })
+  /**
+   * The text and every image are separate checks, so nothing is silently ignored.
+   * They run one after another; if the plan runs out halfway, the results so far are still shown.
+   */
+  async function run(text: string, imgs: Attached[], page_url?: string) {
+    const jobs: { label: string | null; input: CheckInput }[] = []
+    if (text.trim()) jobs.push({ label: 'Your text', input: { text, page_url } })
+    imgs.forEach((a, i) =>
+      jobs.push({
+        label: imgs.length > 1 ? `Image ${i + 1} · ${a.name}` : 'Your image',
+        input: { image: a.file, image_url: a.file ? undefined : a.url, page_url },
+      }),
+    )
     if (!jobs.length) return
+    if (jobs.length === 1) jobs[0].label = null
 
     setBusy(true)
     setError(null)
     const done: Checked[] = []
     try {
-      for (const j of jobs) done.push({ part: j.part, result: await api.createCheck(token, j.input) })
+      for (const j of jobs) done.push({ label: j.label, result: await api.createCheck(token, j.input) })
     } catch (e) {
-      setError({ msg: e instanceof Error ? e.message : String(e), limit: e instanceof ApiError && e.status === 402 })
+      const msg = e instanceof Error ? e.message : String(e)
+      setError({
+        msg: done.length ? `${done.length} of ${jobs.length} checked. The rest stopped: ${msg}` : msg,
+        limit: e instanceof ApiError && e.status === 402,
+      })
     } finally {
       if (done.length) {
         onResults(done)
@@ -83,80 +106,166 @@ export function CheckForm({
   useEffect(() => {
     if (!prefill?.nonce || handled.current === prefill.nonce) return
     handled.current = prefill.nonce
+    const imgs = prefill.image_url ? [fromUrl(prefill.image_url)] : []
+    images.forEach(release)
     setText(prefill.text ?? '')
-    setFile(null)
-    setImageUrl(prefill.image_url ?? null)
-    setPreview(prefill.image_url ?? null)
+    setImages(imgs)
     setError(null)
-    if (autoSubmit) void run(prefill.text ?? '', { url: prefill.image_url }, prefill.page_url)
+    setNote('')
+    if (autoSubmit) void run(prefill.text ?? '', imgs, prefill.page_url)
   }, [prefill?.nonce])
 
-  function pickImage(f: File | undefined | null) {
-    if (!f || !f.type.startsWith('image/')) return
-    setFile(f)
-    setImageUrl(null)
+  function addFiles(list: FileList | File[] | null | undefined) {
+    const files = [...(list ?? [])].filter((f) => f.type.startsWith('image/'))
+    if (!files.length) return
+    const room = MAX_IMAGES - images.length
+    const take = files.slice(0, Math.max(0, room))
+    setNote(files.length > take.length ? `Up to ${MAX_IMAGES} images at a time. ${files.length - take.length} not added.` : '')
+    if (take.length) setImages((cur) => [...cur, ...take.map(fromFile)])
   }
-  function clearImage() {
-    setFile(null)
-    setImageUrl(null)
-    setPreview(null)
+  function removeImage(id: string) {
+    setImages((cur) => {
+      const gone = cur.find((a) => a.id === id)
+      if (gone) release(gone)
+      return cur.filter((a) => a.id !== id)
+    })
+    setNote('')
     if (fileInput.current) fileInput.current.value = ''
   }
   const onPaste = (e: ClipboardEvent) => {
-    const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/'))
-    if (f) (e.preventDefault(), pickImage(f))
+    const files = [...e.clipboardData.files].filter((x) => x.type.startsWith('image/'))
+    if (files.length) (e.preventDefault(), addFiles(files))
+  }
+  // Drag state: a counter, because dragenter/leave also fire for every child element.
+  const drag = useRef(0)
+  const [dragging, setDragging] = useState(false)
+  const onDragEnter = (e: DragEvent) => {
+    if (![...e.dataTransfer.types].includes('Files')) return
+    drag.current++
+    setDragging(true)
+  }
+  const onDragLeave = () => {
+    drag.current = Math.max(0, drag.current - 1)
+    if (drag.current === 0) setDragging(false)
   }
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
-    pickImage(e.dataTransfer.files[0])
-  }
-
-  function submit(e: FormEvent) {
-    e.preventDefault()
-    void run(text, { file: file ?? undefined, url: imageUrl ?? undefined }, prefill?.page_url)
+    drag.current = 0
+    setDragging(false)
+    addFiles(e.dataTransfer.files)
   }
 
   const hasText = !!text.trim()
-  const hasImage = !!(file || imageUrl)
-  const both = hasText && hasImage
+  const count = (hasText ? 1 : 0) + images.length
+  const full = images.length >= MAX_IMAGES
+
+  function submit(e?: FormEvent) {
+    e?.preventDefault()
+    if (busy || count === 0) return
+    void run(text, images, prefill?.page_url)
+  }
+
+  const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)
+  const thumb = large ? 'h-20 w-20' : 'h-16 w-16'
+  const label =
+    count <= 1 ? 'Check it' : hasText ? `Check text and ${images.length} image${images.length === 1 ? '' : 's'}` : `Check ${images.length} images`
+
   return (
-    <form onSubmit={submit} onPaste={onPaste} onDrop={onDrop} onDragOver={(e) => e.preventDefault()} className={large ? 'space-y-4' : 'space-y-3'}>
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={large ? 6 : 4}
-        placeholder="Paste a claim, quote or message… (you can also paste or drop a screenshot here)"
-        className={`w-full resize-y rounded-lg border border-slate-300 transition-shadow duration-200 hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 ${
-          large ? 'px-4 py-3 text-base' : 'px-3 py-2 text-sm'
-        }`}
-      />
-      {preview ? (
-        <div className="relative inline-block">
-          <img src={preview} alt="Image to check" className={`${large ? 'max-h-56' : 'max-h-40'} rounded-lg border border-slate-200 motion-safe:animate-fade-in-up`} />
+    <form onSubmit={submit} onPaste={onPaste} className={large ? 'space-y-4' : 'space-y-3'}>
+      <div>
+        <label htmlFor="fc-claim" className={`block font-serif text-slate-900 ${large ? 'text-xl' : 'text-lg'}`}>
+          What did you read?
+        </label>
+        <p className="mt-0.5 text-sm text-slate-500">A claim, a quote, a forwarded message, or screenshots of it.</p>
+      </div>
+
+      {/* Composer: text box, attached images and tools in one frame */}
+      <div
+        onDragEnter={onDragEnter}
+        onDragLeave={onDragLeave}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={onDrop}
+        className="relative rounded-lg border border-slate-300 bg-white transition-all duration-200 hover:border-slate-400 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-100"
+      >
+        <textarea
+          id="fc-claim"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit()
+          }}
+          rows={large ? 5 : 4}
+          placeholder="e.g. “Bus fares are going up 40% in January!!”"
+          className={`block w-full resize-none rounded-t-lg border-0 bg-transparent placeholder:text-slate-400 focus:outline-none focus:ring-0 ${
+            large ? 'px-4 pb-2 pt-3.5 text-base' : 'px-3.5 pb-2 pt-3 text-sm'
+          }`}
+        />
+
+        {images.length > 0 && (
+          <ul className="flex flex-wrap gap-2 px-3 pb-3" aria-label="Images to check">
+            {images.map((a, i) => (
+              <li key={a.id} className="group relative motion-safe:animate-fade-in-up" title={a.name}>
+                <img src={a.preview} alt={`Image ${i + 1}: ${a.name}`} className={`${thumb} rounded-md border border-slate-200 object-cover`} />
+                {images.length > 1 && (
+                  <span className="absolute bottom-1 left-1 rounded bg-slate-900/75 px-1 text-[0.65rem] font-semibold text-white">{i + 1}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeImage(a.id)}
+                  aria-label={`Remove ${a.name}`}
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-[0.65rem] text-white shadow transition-all duration-200 hover:bg-red-600 motion-safe:hover:scale-110"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+            {!full && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  aria-label="Add another image"
+                  className={`${thumb} flex items-center justify-center rounded-md border border-dashed border-slate-300 text-2xl text-slate-400 transition-all duration-200 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-600`}
+                >
+                  +
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+
+        <div className="flex items-center gap-2 border-t border-slate-100 px-2 py-1.5">
           <button
             type="button"
-            onClick={clearImage}
-            className="absolute -right-2 -top-2 rounded-full bg-slate-800 px-1.5 text-xs text-white shadow transition-all duration-200 hover:bg-red-600 motion-safe:hover:scale-110"
-            aria-label="Remove image"
+            onClick={() => fileInput.current?.click()}
+            disabled={full}
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent motion-safe:enabled:active:scale-95"
           >
-            ✕
+            <Icon name="image" className="h-4 w-4" />
+            {images.length ? `Images ${images.length}/${MAX_IMAGES}` : 'Add images'}
           </button>
+          <span className="hidden text-xs text-slate-400 sm:inline">or paste / drop them</span>
+          <span className="ml-auto flex items-center gap-2 text-xs tabular-nums text-slate-400">
+            {text.length > 0 && <span>{text.length}</span>}
+            <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-[0.7rem] text-slate-500 sm:inline">
+              {isMac ? '⌘' : 'Ctrl'} ↵
+            </kbd>
+          </span>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => fileInput.current?.click()}
-          className={`w-full rounded-lg border-2 border-dashed border-slate-300 text-slate-500 transition-all duration-200 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-            large ? 'px-4 py-5 text-base' : 'px-3 py-3 text-sm'
-          }`}
-        >
-          Add a screenshot or image (click, drop or paste)
-        </button>
-      )}
-      <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => pickImage(e.target.files?.[0])} />
-      {both && (
-        <p className="rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-900 ring-1 ring-inset ring-indigo-200">
-          The text and the image are checked <b>separately</b>, so you get a result for each. This uses 2 checks.
+
+        {dragging && (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-indigo-500 bg-indigo-50/95 text-indigo-700">
+            <Icon name="image" className="h-8 w-8" />
+            <p className="font-medium">{full ? `You already have ${MAX_IMAGES} images` : 'Drop screenshots to check them'}</p>
+          </div>
+        )}
+      </div>
+      <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
+
+      {note && <p className="text-xs text-amber-800">{note}</p>}
+      {count > 1 && (
+        <p className="border-l-2 border-indigo-300 pl-3 text-xs text-slate-600">
+          {hasText ? 'The text and each image are' : 'Each image is'} checked <b>separately</b>, so you get one result each. This uses {count} checks.
         </p>
       )}
       {error && (
@@ -169,17 +278,34 @@ export function CheckForm({
           )}
         </ErrorText>
       )}
-      <Button type="submit" size={large ? 'lg' : 'md'} disabled={busy || (!hasText && !hasImage)} className="w-full">
+      <Button type="submit" size={large ? 'lg' : 'md'} disabled={busy || count === 0} className="relative w-full overflow-hidden">
         {busy ? (
           <>
-            <Spinner /> Checking against sources…
+            <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent motion-safe:animate-shimmer" />
+            <Spinner /> <BusyText />
           </>
-        ) : both ? (
-          'Check text and image'
         ) : (
-          'Check'
+          <>
+            <Icon name="search" className="h-4 w-4" />
+            {label}
+          </>
         )}
       </Button>
     </form>
+  )
+}
+
+/** What is happening while we wait, in plain words. Changes every 1.2 s. */
+function BusyText() {
+  const steps = ['Reading what you sent…', 'Looking through published sources…', 'Comparing it sentence by sentence…']
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => Math.min(n + 1, steps.length - 1)), 1200)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <span key={i} className="motion-safe:animate-fade-in-up">
+      {steps[i]}
+    </span>
   )
 }

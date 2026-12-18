@@ -30,6 +30,7 @@ data/sample-pack/
 
 # Frontend builds
 frontend/dist-extension/
+frontend/.vite/
 *.tsbuildinfo
 # Backend uploads / overlays
 backend/storage/*

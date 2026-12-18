@@ -235,12 +235,12 @@ function matchTip(text: string, imageName: string): string | null {
 // ---------- fake accounts + storage ----------
 
 interface Db {
-  users: (User & { password_hash: string; month: string })[]
+  users: (User & { password_hash: string; month: string; image_checks_used?: number })[]
   tokens: Record<string, number>
   /** user_id 0 = made by a guest (no account). */
   checks: (CheckResult & { user_id: number; guest_id?: string })[]
   /** Free-plan usage of guests, by guest ID. */
-  guests?: Record<string, { month: string; checks_used: number }>
+  guests?: Record<string, { month: string; checks_used: number; image_checks_used?: number }>
 }
 
 const DB_KEY = 'fc_fake_db'
@@ -279,14 +279,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function publicUser(u: Db['users'][number]): User {
   const { password_hash: _p, month: _m, ...rest } = u
-  return rest
+  const plan = planById(u.plan)
+  return { ...rest, period: plan.limit_period, image_checks_used: u.image_checks_used ?? 0, image_checks_limit: plan.image_checks_limit }
 }
 
 async function auth(db: Db, token: string) {
   const id = db.tokens[token]
   const u = db.users.find((x) => x.id === id)
   if (!u) throw new ApiError(401, 'Please log in again')
-  if (u.month !== periodKey(u.plan)) (u.month = periodKey(u.plan)), (u.checks_used = 0)
+  if (u.month !== periodKey(u.plan)) (u.month = periodKey(u.plan)), (u.checks_used = 0), (u.image_checks_used = 0)
   return u
 }
 
@@ -295,7 +296,7 @@ async function guestUsage(db: Db) {
   const id = await getGuestId()
   db.guests ??= {}
   const g = (db.guests[id] ??= { month: periodKey('free'), checks_used: 0 })
-  if (g.month !== periodKey('free')) (g.month = periodKey('free')), (g.checks_used = 0)
+  if (g.month !== periodKey('free')) (g.month = periodKey('free')), (g.checks_used = 0), (g.image_checks_used = 0)
   return { id, g }
 }
 
@@ -359,11 +360,13 @@ export const fakeApi: Api = {
     if (token) {
       const u = await auth(db, token)
       await saveDb(db)
-      return { plan: u.plan, checks_used: u.checks_used, checks_limit: u.checks_limit }
+      const p = planById(u.plan)
+      return { plan: u.plan, period: p.limit_period, checks_used: u.checks_used, checks_limit: u.checks_limit, image_checks_used: u.image_checks_used ?? 0, image_checks_limit: p.image_checks_limit }
     }
     const { g } = await guestUsage(db)
     await saveDb(db)
-    return { plan: 'free', checks_used: g.checks_used, checks_limit: planById('free').checks_limit }
+    const free = planById('free')
+    return { plan: 'free', period: free.limit_period, checks_used: g.checks_used, checks_limit: free.checks_limit, image_checks_used: g.image_checks_used ?? 0, image_checks_limit: free.image_checks_limit }
   },
 
   async createCheck(token, input: CheckInput) {
@@ -381,6 +384,12 @@ export const fakeApi: Api = {
           ? `You have used all ${limit} checks of the ${planById(u.plan).name} plan ${periodWord(planById(u.plan).limit_period)}`
           : `You have used all ${limit} free checks today. Create an account and pick a plan for more`,
       )
+    // Free: only some of the daily checks may have images (business plan: 3 of 10).
+    const hasImage = !!(input.image || input.image_url)
+    const imgLimit = planById(u ? u.plan : 'free').image_checks_limit
+    const imgUsed = (u ? u.image_checks_used : guest!.g.image_checks_used) ?? 0
+    if (hasImage && imgLimit !== null && imgUsed >= imgLimit)
+      throw new ApiError(402, `You have used your ${imgLimit} image checks for today. Text checks still work, or upgrade to Pro for more`)
 
     await wait(700) // feels like a real request
     const imageName = input.image instanceof File ? input.image.name : (input.image_url ?? '')
@@ -392,8 +401,8 @@ export const fakeApi: Api = {
       input_text: text || null,
       image_url,
     })
-    if (u) u.checks_used++
-    else guest!.g.checks_used++
+    if (u) (u.checks_used++, hasImage && (u.image_checks_used = (u.image_checks_used ?? 0) + 1))
+    else (guest!.g.checks_used++, hasImage && (guest!.g.image_checks_used = (guest!.g.image_checks_used ?? 0) + 1))
     db.checks.push({ ...result, user_id: u?.id ?? 0, guest_id: guest?.id })
     await saveDb(db)
     return result
@@ -441,9 +450,10 @@ export const fakeApi: Api = {
     const db = await loadDb()
     const u = await auth(db, token)
     const p = planById(planId)
+    if (p.checkout === 'invoice') throw new ApiError(400, `${p.name} is set up by our team and billed yearly by invoice`)
     u.plan = p.id
     u.checks_limit = p.checks_limit
-    u.role = p.id === 'newsroom' ? 'reviewer' : 'user'
+    u.role = p.has_review_queue ? 'reviewer' : 'user'
     await saveDb(db)
     return publicUser(u)
   },
