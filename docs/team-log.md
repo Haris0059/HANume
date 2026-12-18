@@ -1,0 +1,35 @@
+# Team log
+
+Hand-in: **every decision and the reason behind it**, plus **every use of AI tools** (card rule).
+Add a row whenever you decide something or use an AI tool. Newest at the bottom.
+
+## Decisions
+
+| # | Date / time | Decision | Why | Who |
+|---|---|---|---|---|
+| D1 | 2026-12-18 | Pick Card 1: FactCheck | Clear demo; the card's AI rules (cite evidence, say "no evidence", hand to a person) are the product itself; fits a 3-person split | Team |
+| D2 | 2026-12-18 | Monorepo: `frontend/`, `backend/`, `docs/`, later `extension/` | One place to clone; the folders map to who works on what | Haris |
+| D3 | 2026-12-18 | PostgreSQL 17 in Docker (`docker-compose.yml`) + Adminer | Same DB on every laptop with one command; nothing to install by hand | Haris |
+| D4 | 2026-12-18 | Backend in Python + FastAPI | Quickest way to build an API; Pillow covers the image comparison | Team |
+| D5 | 2026-12-18 | Frontend in React + Vite + TypeScript + Tailwind | Fast setup, looks good with little design time | Team |
+| D6 | 2026-12-18 | Chrome extension (Manifest V3) with right-click menu + side panel | The card says the product ships "as a browser add-on"; checking happens where people see the claim | Team |
+| D7 | 2026-12-18 | Login with email + password, JWT, roles `user` / `reviewer` | Needed for the extension and the review queue; Google OAuth in an extension needs a fixed extension ID + Google Cloud setup, too risky in 5 h | Team |
+| D8 | 2026-12-18 | AI model: Claude `claude-sonnet-5-5` | Reads images (no separate OCR), returns structured JSON via forced tool calls | Team |
+| D9 | 2026-12-18 | **No web search**: match claims only against `sources.json` | The sample pack is made up and says not to look online; the pack's rule is that every verdict rests on a sentence from `sources.json` | Team |
+| D10 | 2026-12-18 | The AI returns **sentence IDs**, and the quote is loaded from the DB | The model can't invent or change a quote: an unknown ID is dropped by code | Team |
+| D11 | 2026-12-18 | The verdict is computed by code, not by the AI | Results we can explain; the AI only says which sentence supports or contradicts what | Team |
+| D12 | 2026-12-18 | Anonymous websites (TruthDrop, S-08) are shown but never decide a verdict | Sample pack rule: "an anonymous website doesn't count on its own" | Team |
+| D13 | 2026-12-18 | Edited-image check = pixel diff against the source screenshot + text diff against source sentences. No ELA, no EXIF, no "AI-generated" detector | The sample images are PNG screenshots (ELA needs JPEG, PNG has no camera data); FC-302 is the S-02 page with numbers changed, so a direct comparison finds the edits exactly; AI-image detectors are unreliable | Team |
+| D14 | 2026-12-18 | Ambiguous dates (e.g. `04/03`) go to review instead of being guessed | Card: never invent a date; say when something is unclear | Team |
+| D15 | 2026-12-18 | Every AI call is stored in the `ai_calls` table | So we can explain every result (card: no result the team can't explain) | Team |
+| D16 | 2026-12-18 | Sample pack committed as `data/sample-pack.zip`; the unzipped folder is gitignored | Everyone has the same data after `git pull`; avoids two copies in git | Haris |
+
+## AI tool use
+
+Card rule: log every use; the team must understand and check the output.
+
+| Date / time | Tool | Used for | What we checked / changed | Who |
+|---|---|---|---|---|
+| 2026-12-18 | Claude Code (Opus 5.5) | Repo setup: folders, `docker-compose.yml`, README, `.gitignore` | Started Postgres + Adminer and ran a query to confirm they work | Haris |
+| 2026-12-18 | Claude Code (Opus 5.5) | Reviewing the card, choosing the stack, first architecture | Changed after reading the sample pack (D9, D13) | Haris |
+| 2026-12-18 | Claude Code (Opus 5.5) | Reading the sample pack and images; drafting `architecture.md`, this log and `test-plan.md` | Expected verdicts in `test-plan.md` to be checked by the team against `sources.json` | Haris |

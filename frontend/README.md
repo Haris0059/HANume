@@ -2,7 +2,7 @@
 
 **Owner:** _TBD_
 
-Empty on purpose — stack not chosen yet (see `docs/architecture.md`).
+Stack: React + Vite + TypeScript + Tailwind. See `docs/architecture.md` (sections 2 and 6 for the API).
 
 Once chosen, document here:
 - How to install & run (`npm install`, `npm run dev`, ...)

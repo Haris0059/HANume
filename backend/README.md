@@ -2,7 +2,7 @@
 
 **Owner:** _TBD_
 
-Empty on purpose — stack not chosen yet (see `docs/architecture.md`).
+Stack: Python + FastAPI + Claude API. See `docs/architecture.md` (pipeline, data model, API).
 
 The database runs in Docker from the repo root (`docker compose up -d`).
 Connect with `DATABASE_URL` from `.env`:

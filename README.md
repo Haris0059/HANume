@@ -1,12 +1,15 @@
 # HANume
 
-Hackathon project — Haris, Nadza, Anel.
+Burch SaaS Hackathon, Card 1: **FactCheck**. Checks claims, quotes and screenshots before people share them. Team: Haris, Nadza, Anel.
+
+Start with [`docs/architecture.md`](docs/architecture.md), then [`docs/team-log.md`](docs/team-log.md) and [`docs/test-plan.md`](docs/test-plan.md).
 
 ## Structure
 
 ```
-frontend/        UI (stack TBD)
-backend/         API / server (stack TBD)
+frontend/        web app: React + Vite + TS + Tailwind
+backend/         API: Python + FastAPI + Claude
+extension/       Chrome extension (Manifest V3), to be created
 docs/            architecture, decisions, pitch material
 data/            sample-pack.zip — official hackathon sample data
 db/init/         SQL run on first DB start (schema / seed)
