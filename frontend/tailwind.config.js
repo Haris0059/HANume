@@ -3,6 +3,22 @@ export default {
   content: ['./index.html', './sidepanel.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // The one accent colour (D55): Apple's link/button blue #0071e3 at 600. Change it here, not in components.
+      colors: {
+        blue: {
+          50: '#eef6ff',
+          100: '#d9eaff',
+          200: '#b5d6ff',
+          300: '#84bbfa',
+          400: '#4b9bf2',
+          500: '#1a82ea',
+          600: '#0071e3',
+          700: '#0060c2',
+          800: '#004f9e',
+          900: '#003e7c',
+          950: '#002a55',
+        },
+      },
       // Apple-style motion: one easing for every transition, a quick press and a slower release.
       transitionTimingFunction: { DEFAULT: 'cubic-bezier(0.25, 0.1, 0.25, 1)', out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       keyframes: {

@@ -27,7 +27,7 @@ export function ReviewQueuePage({ selectedId }: { selectedId?: number }) {
   if (user?.role !== 'reviewer')
     return (
       <p className="text-sm text-slate-600">
-        The review queue is for reviewers on the Newsroom, Enterprise and Education plans. <a href="#/pricing" className="text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline">See plans</a>
+        The review queue is for reviewers on the Newsroom, Enterprise and Education plans. <a href="#/pricing" className="text-blue-600 underline-offset-4 decoration-blue-300 transition-colors duration-200 hover:text-blue-500 hover:underline">See plans</a>
       </p>
     )
 
@@ -95,9 +95,9 @@ function ReviewForm({ check, onDone }: { check: CheckResult; onDone: () => void 
       {DECISIONS.map((d) => (
         <label
           key={d.id}
-          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors duration-200 ${decision === d.id ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
+          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors duration-200 ${decision === d.id ? 'border-blue-500 bg-blue-50 text-blue-900' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
         >
-          <input type="radio" name="decision" className="accent-indigo-600" checked={decision === d.id} onChange={() => setDecision(d.id)} />
+          <input type="radio" name="decision" className="accent-blue-600" checked={decision === d.id} onChange={() => setDecision(d.id)} />
           {d.label}
         </label>
       ))}
@@ -107,7 +107,7 @@ function ReviewForm({ check, onDone }: { check: CheckResult; onDone: () => void 
         required={decision === 'change_verdict'}
         rows={2}
         placeholder="Note (why, which source, what the reporter should look at)"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow duration-200 hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow duration-200 hover:border-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100"
       />
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={busy}>

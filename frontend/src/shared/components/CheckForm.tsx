@@ -185,7 +185,7 @@ export function CheckForm({
         onDragLeave={onDragLeave}
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDrop}
-        className="relative rounded-lg border border-slate-300 bg-white transition-all duration-200 hover:border-slate-400 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-100"
+        className="relative rounded-lg border border-slate-300 bg-white transition-all duration-200 hover:border-slate-400 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100"
       >
         <textarea
           id="fc-claim"
@@ -225,7 +225,7 @@ export function CheckForm({
                   type="button"
                   onClick={() => fileInput.current?.click()}
                   aria-label="Add another image"
-                  className={`${thumb} flex items-center justify-center rounded-lg border border-dashed border-slate-300 text-2xl text-slate-400 ${PRESS} hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-600`}
+                  className={`${thumb} flex items-center justify-center rounded-lg border border-dashed border-slate-300 text-2xl text-slate-400 ${PRESS} hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600`}
                 >
                   +
                 </button>
@@ -239,7 +239,7 @@ export function CheckForm({
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={full}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 ${PRESS_ENABLED} hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 ${PRESS_ENABLED} hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent`}
           >
             <Icon name="image" className="h-4 w-4" />
             {images.length ? `Images ${images.length}/${MAX_IMAGES}` : 'Add images'}
@@ -254,7 +254,7 @@ export function CheckForm({
         </div>
 
         {dragging && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-indigo-500 bg-indigo-50/95 motion-safe:animate-fade-in-up text-indigo-700">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-blue-500 bg-blue-50/95 motion-safe:animate-fade-in-up text-blue-700">
             <Icon name="image" className="h-8 w-8" />
             <p className="font-medium">{full ? `You already have ${MAX_IMAGES} images` : 'Drop screenshots to check them'}</p>
           </div>
@@ -264,7 +264,7 @@ export function CheckForm({
 
       {note && <p className="text-xs text-amber-800">{note}</p>}
       {count > 1 && (
-        <p className="border-l-2 border-indigo-300 pl-3 text-xs text-slate-600">
+        <p className="border-l-2 border-blue-300 pl-3 text-xs text-slate-600">
           {hasText ? 'The text and each image are' : 'Each image is'} checked <b>separately</b>, so you get one result each. This uses {count} checks.
         </p>
       )}

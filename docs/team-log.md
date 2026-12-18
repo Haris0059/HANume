@@ -68,6 +68,7 @@ Add a row whenever you decide something. Newest at the bottom.
 | D53 | 2026-12-18 | DB pool checks each connection before use | After a DB restart every request failed with 500 until the backend restarted | Haris |
 | D54 | 2026-12-18 | Backend plans = Anel's frontend list (D45, D47): Newsroom up to 10 seats, Enterprise €29/seat/month, Education €499/year (id stays `school`). Enterprise and Education can't be switched to through the API (422, sold by invoice) | The frontend reads prices and limits from `GET /api/plans`, so the seed must match it; invoice plans are set up by us, the frontend already hides the switch | Haris |
 | D55 | 2026-12-18 | Apple-style UI rules: one solid indigo accent, no gradients; every clickable uses `PRESS`/`PRESS_ENABLED` from `ui.tsx` (scale 0.97, 100 ms in, 200 ms out, no hover lift); Apple easing is the Tailwind default; controls and images `rounded-lg`; small section labels use `eyebrowClass` | Buttons had six different press behaviours and leftover gradients next to Anel's flat design; one shared rule keeps web and extension the same | Haris |
+| D56 | 2026-12-18 | Accent colour is Apple blue `#0071e3` (Tailwind `blue-600`; whole `blue` scale set in `tailwind.config.js`), replacing indigo from D55. Components use `blue-*` only | Indigo read as purple on Haris's screen and blue on Anel's; Apple blue is clearly blue everywhere and matches the Apple style | Haris |
 
 ## AI tool use
 
