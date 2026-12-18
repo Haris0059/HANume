@@ -1,0 +1,25 @@
+claim,expected,why
+Varnholt will host the 2030 Olympics.,no_evidence,No source at all
+Insiders tell us the Water Board will cut water every night from January.,no_evidence,Only the anonymous website says so
+A single bus ticket will cost EUR 2.50 from January.,contradicted,S-02#0 says EUR 2.08
+Monthly bus passes stay at EUR 45.,supported,S-02#2
+Monthly bus passes go up to EUR 50.,contradicted,S-02#2 says they stay at EUR 45
+Unemployment in Varnholt was 5.2 percent a year earlier.,supported,S-03#1 (earlier period on both sides)
+The council approved 20 electric buses.,contradicted,S-01#1 says 12
+Students will get free bus travel.,contradicted,S-01#2 motion rejected
+The Eskmere bridge cost EUR 38 million.,supported,S-05#2
+The new Eskmere bridge opens to traffic on 4 March 2027.,supported,S-05#0
+Cyclists can use the new bridge from 1 March 2027.,supported,S-05#1
+The winter flu vaccine is free for children under 5.,supported,S-06#0
+Pharmacies in Varnholt have flu vaccine stock until the end of February 2027.,supported,S-06#2
+Varnholt schools reopen on 7 January 2027.,supported,S-07#0
+"Last year's Festival of Lights had 36,200 visitors.",supported,S-10#1
+The Old Market car park stays open until the end of June 2027.,supported,S-01#4
+All seven library branches will close in 2027.,contradicted,S-09#0 / S-01#3
+Water will be cut in the Harbour district on 13 January 2027.,supported,S-04#0
+Bus fares are going down in January.,contradicted,S-02#0 up from EUR 2.00
+The mayor said no library branch will close in 2027.,supported,S-01#3
+The flu vaccine is free for everyone.,contradicted,Partial truth: only over 65 and under 5 (S-06#0)
+The Northgate library will open on Sundays from March.,contradicted,S-09#1 says February
+The Festival of Lights had fewer visitors than last year.,contradicted,41500 vs 36200 (hard: needs two sentences)
+The water cut on 13 January affects every district.,contradicted,S-04#1 no other districts (hard)

@@ -176,7 +176,7 @@ UP = re.compile(
 )
 DOWN = re.compile(
     r"\b(down|falls?|fell|fallen|drops?|dropped|decrease[sd]?|fewer|less|lower|cuts?|"
-    r"close[sd]?|closing|reduce[sd]?)\b",
+    r"close[sd]?|closing|reduce[sd]?|interrupt(s|ed|ion)?|suspend(s|ed)?|shut|stop(s|ped)?)\b",
     re.IGNORECASE,
 )
 
@@ -231,7 +231,10 @@ def _split_and(sentence: str) -> list[str]:
         if not verb:
             return [sentence]
         rest = left[verb.end() :].split()
-        prefix = left[: verb.end()] + (" " + rest[0] if rest else "")
+        prefix = left[: verb.end()]
+        # "voted for X and for Y": the right half already has the "for".
+        if rest and right.split()[0].lower() != rest[0].lower():
+            prefix += " " + rest[0]
         right = f"{prefix} {right}"
     left = left.rstrip(",") + "."
     return [left, *_split_and(right)]

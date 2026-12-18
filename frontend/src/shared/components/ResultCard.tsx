@@ -205,6 +205,13 @@ function EvidenceItem({ e }: { e: Evidence }) {
         </a>{' '}
         <span className="text-slate-400">({e.sentence_id})</span>
       </p>
+      {e.reason && (
+        <p className="mt-1.5 text-xs text-slate-500">
+          <span className="font-medium text-slate-600">Why: </span>
+          {e.reason}
+          {e.decided_by === 'ai' && <span className="ml-1 rounded bg-violet-100 px-1 py-0.5 text-[10px] font-semibold text-violet-700">AI</span>}
+        </p>
+      )}
     </li>
   )
 }

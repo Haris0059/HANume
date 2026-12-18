@@ -165,6 +165,13 @@ def test_compound_claim_is_split_and_borrows_the_verb():
     ]
 
 
+def test_borrowed_verb_does_not_double_the_preposition():
+    assert split_claims("The council voted for 12 electric buses and for free bus travel.") == [
+        "The council voted for 12 electric buses.",
+        "The council voted for free bus travel.",
+    ]
+
+
 def test_and_inside_a_short_phrase_is_not_split():
     sentence = "Cyclists and pedestrians can use it from 1 March 2027."
     assert split_claims(sentence) == [sentence]
