@@ -42,4 +42,4 @@ Tick boxes as you go.
 - [ ] `docs/test-plan.md`: results filled in
 - [ ] `docs/ai-log.md`: complete
 - [ ] Pitch slides + backup video ready, laptop charged, demo tab open
-- [ ] My branch `docs/business-plan` merged into `main` (open the PR)
+- [ ] My branch `nadza` merged into `main` (open the PR)
