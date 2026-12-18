@@ -24,7 +24,7 @@ export function CheckDetailPage({ id }: { id: number }) {
 
   return (
     <div>
-      <a href="#/history" className="text-sm font-medium text-indigo-600 underline-offset-4 transition-colors hover:text-indigo-500 hover:underline">
+      <a href="#/history" className="text-sm font-medium text-blue-600 underline-offset-4 transition-colors hover:text-blue-500 hover:underline">
         ← All checks
       </a>
       <div className="mt-2" />

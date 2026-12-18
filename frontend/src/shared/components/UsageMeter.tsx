@@ -8,7 +8,7 @@ export function UsageMeter({ usage, guest, onUpgrade }: { usage: Usage; guest: b
   const limit = usage.checks_limit
   const pct = limit ? Math.min(100, (usage.checks_used / limit) * 100) : 0
   const left = limit === null ? null : Math.max(0, limit - usage.checks_used)
-  const bar = left === 0 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-500' : 'bg-indigo-500'
+  const bar = left === 0 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-500' : 'bg-blue-500'
   const when = periodWord(usagePeriod(usage))
   // Only individuals get an upgrade offer here (Free → Pro); organisations buy on the pricing page.
   const next = nextPlanFor(usage.plan)
@@ -47,9 +47,9 @@ export function UsageMeter({ usage, guest, onUpgrade }: { usage: Usage; guest: b
         )}
       </div>
       {onUpgrade && next && (
-        <div className="flex items-center gap-3 border-t border-indigo-100 bg-indigo-50 px-4 py-2.5">
-          <Icon name="sparkle" className="h-5 w-5 flex-none text-indigo-600" />
-          <p className="min-w-0 flex-1 text-xs font-medium text-indigo-950">{pitch}</p>
+        <div className="flex items-center gap-3 border-t border-blue-100 bg-blue-50 px-4 py-2.5">
+          <Icon name="sparkle" className="h-5 w-5 flex-none text-blue-600" />
+          <p className="min-w-0 flex-1 text-xs font-medium text-blue-950">{pitch}</p>
           <Button variant="upgrade" size="sm" className="flex-none !px-3" onClick={onUpgrade}>
             Upgrade
           </Button>

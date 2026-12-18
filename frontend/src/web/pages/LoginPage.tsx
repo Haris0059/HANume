@@ -28,13 +28,13 @@ export function LoginPage({ initialMode, reason }: { initialMode: 'login' | 'reg
         </ul>
         <p className="mt-4 text-sm text-slate-600">
           No account needed for the Free plan:{' '}
-          <a href="#/check" className="font-medium text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline">
+          <a href="#/check" className="font-medium text-blue-600 underline-offset-4 decoration-blue-300 transition-colors duration-200 hover:text-blue-500 hover:underline">
             start checking now →
           </a>
         </p>
       </div>
       <div className="mx-auto w-full max-w-sm rounded-lg border border-slate-200 p-8">
-        {reason && <p className="mb-4 border-l-4 border-indigo-400 bg-indigo-50 px-3 py-2 text-sm text-indigo-900">{reason}</p>}
+        {reason && <p className="mb-4 border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-blue-900">{reason}</p>}
         <LoginForm key={initialMode} initialMode={initialMode} />
       </div>
     </div>

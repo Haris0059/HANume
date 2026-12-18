@@ -9,20 +9,20 @@ type Size = 'sm' | 'md' | 'lg'
 export const PRESS = 'transition duration-200 active:duration-100 motion-safe:active:scale-[0.97]'
 /** The same press for controls that can be disabled: a disabled button does not move. */
 export const PRESS_ENABLED = 'transition duration-200 active:duration-100 motion-safe:enabled:active:scale-[0.97]'
-export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2'
+export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
 
 const BASE = `inline-flex select-none items-center justify-center gap-2 rounded-lg font-medium ${FOCUS} disabled:cursor-not-allowed aria-disabled:cursor-not-allowed`
 const VARIANT: Record<Variant, string> = {
   primary:
-    'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30 ' +
-    'disabled:bg-indigo-300 disabled:shadow-none disabled:hover:bg-indigo-300',
+    'bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-500 hover:shadow-md hover:shadow-blue-600/30 ' +
+    'disabled:bg-blue-300 disabled:shadow-none disabled:hover:bg-blue-300',
   secondary:
     'border border-slate-300 bg-white text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50 hover:shadow ' +
     'disabled:text-slate-400 disabled:hover:bg-white',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   // Same solid accent as primary, with the sparkle icon to mark it; no gradients anywhere.
-  upgrade: 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30',
-  soft: 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200 hover:bg-indigo-100 hover:ring-indigo-300',
+  upgrade: 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-500 hover:shadow-md hover:shadow-blue-600/30',
+  soft: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200 hover:bg-blue-100 hover:ring-blue-300',
 }
 const SIZE: Record<Size, string> = { sm: 'px-2.5 py-1.5 text-xs', md: 'px-4 py-2 text-sm', lg: 'px-5 py-2.5 text-[15px]' }
 
@@ -112,8 +112,8 @@ export function Icon({ name, className = 'h-4 w-4' }: { name: keyof typeof ICONS
 
 /** Inline text link. */
 export const linkClass =
-  'font-medium text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline ' +
-  'focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
+  'font-medium text-blue-600 underline-offset-4 decoration-blue-300 transition-colors duration-200 hover:text-blue-500 hover:underline ' +
+  'focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   // A plain page section: no frame. Pages draw lines between sections where they need them.
@@ -168,11 +168,11 @@ export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
     <span className="inline-flex items-center gap-2">
       <svg viewBox="0 0 32 32" className={box} aria-hidden="true">
-        <path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#4f46e5" />
+        <path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#0071e3" />
         <path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className={`${text} font-bold tracking-tight text-slate-900`}>
-        Fact<span className="text-indigo-600">Check</span>
+        Fact<span className="text-blue-600">Check</span>
       </span>
     </span>
   )
