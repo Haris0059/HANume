@@ -45,7 +45,7 @@ Key fact for pricing: **every check costs us money** (an AI call). So "unlimited
 - ⚠️ Each free check costs us an AI call, so free must be **capped** (e.g. 10 checks/day) and we should **cache** repeated claims (the same viral claim gets checked many times).
 - ⚠️ Our money comes from **organisations**, not from individuals. Freemium only works if free users lead us to their newsroom or school.
 
-## My recommendation: hybrid ("freemium + B2B")
+## First recommendation (outdated, see "Current pricing" above)
 One model per customer type, all under the same product:
 
 | Plan | Model | Starting idea (assumption) |
