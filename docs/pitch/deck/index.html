@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FactCheck · Pitch · Team HANume</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z' fill='%234f46e5'/%3E%3Cpath d='m10.5 16.2 3.8 3.8 7.4-7.6' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z' fill='%230071e3'/%3E%3Cpath d='m10.5 16.2 3.8 3.8 7.4-7.6' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-/* Colours = the FactCheck web app (frontend/src: Tailwind indigo + slate, verdict colours from ResultCard.tsx). */
+/* Colours = the FactCheck web app: one solid accent, Apple blue #0071e3 (frontend/tailwind.config.js, D56), slate greys,
+   verdict colours from ResultCard.tsx. No gradients (D55). */
 :root{
-  --indigo:#4f46e5; --indigo7:#4338ca; --indigo50:#eef2ff; --indigo100:#e0e7ff;
-  --violet:#7c3aed; --fuchsia:#c026d3;
+  --blue:#0071e3; --blue7:#0060c2; --blue50:#eef6ff; --blue100:#d9eaff; --blue200:#b5d6ff; --blue300:#84bbfa; --blueDark:#2997ff;
   --ink:#0f172a; --ink2:#1e293b; --mut:#475569; --mut2:#64748b; --line:#e2e8f0; --bg:#f8fafc;
   --red:#dc2626; --red50:#fef2f2; --green:#059669; --green50:#ecfdf5; --amber:#f59e0b; --amber50:#fffbeb; --grey:#64748b;
   --sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;
   --serif:ui-serif,'New York',Georgia,'Times New Roman',serif;
-  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease:cubic-bezier(0.22,1,0.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#0b1020;overflow:hidden}
+html,body{height:100%;background:#1d1d1f;overflow:hidden}
 body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
 .serif{font-family:var(--serif)}
-.i{color:var(--indigo)}
+.b{color:var(--blue)}
 
 /* 1920x1080 stage, scaled to the window */
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
@@ -30,7 +30,7 @@ body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased
 .on .rv{opacity:1;transform:none;transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
 .note{display:none}
 
-.eyebrow{position:absolute;left:120px;top:104px;font-size:26px;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--indigo)}
+.eyebrow{position:absolute;left:120px;top:104px;font-size:26px;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--blue)}
 h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84px;font-weight:700;letter-spacing:-2px;line-height:1.06;color:var(--ink)}
 
 /* small logo, top right, on every slide but the first and last */
@@ -38,7 +38,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 #brandSm.show{opacity:1}
 .logo{display:inline-flex;align-items:center;gap:.28em;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .logo svg{width:1.15em;height:1.15em;flex:none}
-.logo b{color:var(--indigo);font-weight:800}
+.logo b{color:var(--blue);font-weight:800}
 #brandSm .logo{font-size:38px}
 .foot{position:absolute;left:120px;bottom:56px;font-size:22px;font-weight:600;color:var(--mut2)}
 .pageno{position:absolute;right:110px;bottom:56px;font-size:22px;font-weight:700;color:var(--mut2);font-variant-numeric:tabular-nums}
@@ -52,16 +52,13 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 .card{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 24px 70px rgba(15,23,42,.10)}
 
 /* ---------- 1 · title */
-.s1{background:radial-gradient(1200px 700px at 85% 15%,var(--indigo50),transparent 70%),var(--bg)}
+.s1{background:var(--bg)}
 .s1 .big{position:absolute;left:120px;top:300px;font-size:200px}
-.s1 .big svg path:first-child{transform-origin:50% 50%}
-.s1.on .big svg{animation:pop .7s .15s cubic-bezier(.2,.8,.3,1.2) both}
-@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
 .s1 .line{position:absolute;left:126px;top:590px;width:1400px;font-family:var(--serif);font-size:60px;line-height:1.18;letter-spacing:-1px;color:var(--ink2)}
-.s1 .line em{font-style:normal;color:var(--indigo)}
+.s1 .line em{font-style:normal;color:var(--blue)}
 .s1 .team{position:absolute;left:126px;top:820px;display:flex;align-items:center;gap:22px;font-size:34px;font-weight:700;color:var(--mut)}
-.s1 .team .pill{background:var(--indigo);color:#fff;border-radius:999px;padding:10px 28px;font-weight:800;letter-spacing:1px}
-.s1 .team .han b{color:var(--indigo);font-weight:900}
+.s1 .team .pill{background:var(--blue);color:#fff;border-radius:999px;padding:10px 28px;font-weight:800;letter-spacing:1px}
+.s1 .team .han b{color:var(--blue);font-weight:900}
 
 /* ---------- 2 · hook */
 .phones{position:absolute;left:120px;top:400px;display:flex;gap:64px;align-items:flex-start}
@@ -79,7 +76,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 /* ---------- 3 · problem */
 .who{position:absolute;left:120px;top:360px;display:grid;grid-template-columns:repeat(4,400px);gap:26px}
 .who .card{padding:40px 36px;height:300px}
-.who .ic{width:72px;height:72px;border-radius:20px;background:var(--indigo50);color:var(--indigo);display:flex;align-items:center;justify-content:center}
+.who .ic{width:72px;height:72px;border-radius:20px;background:var(--blue50);color:var(--blue);display:flex;align-items:center;justify-content:center}
 .who .ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .who h4{margin-top:26px;font-size:36px;font-weight:800;letter-spacing:-.5px}
 .who p{margin-top:10px;font-size:26px;font-weight:500;color:var(--mut);line-height:1.3}
@@ -92,7 +89,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 /* ---------- 4 · solution + video */
 .steps{position:absolute;left:120px;top:360px;width:680px;list-style:none;display:flex;flex-direction:column;gap:38px}
 .steps li{display:flex;gap:26px;align-items:flex-start}
-.steps b{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--indigo);color:var(--indigo);font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps b{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--blue);color:var(--blue);font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .steps h4{font-size:40px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
 .steps p{font-size:25px;font-weight:500;color:var(--mut);margin-top:6px;line-height:1.3}
 .steps li.no b{border-color:var(--grey);color:var(--grey)}
@@ -119,13 +116,13 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 .flow{position:absolute;left:120px;top:350px;display:flex;align-items:stretch;gap:0}
 .fstep{width:312px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 28px;box-shadow:0 18px 50px rgba(15,23,42,.07)}
 .fstep .who2{font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.fstep .who2.ai{color:var(--violet)} .fstep .who2.code{color:var(--indigo)} .fstep .who2.db{color:var(--green)} .fstep .who2.hu{color:#b45309}
+.fstep .who2.ai{color:var(--blue)} .fstep .who2.code{color:#334155} .fstep .who2.db{color:var(--green)} .fstep .who2.hu{color:#b45309}
 .fstep h4{margin-top:12px;font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.12}
-.fstep code{display:inline-block;margin-top:16px;font:700 24px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--indigo50);color:var(--indigo7);border-radius:10px;padding:6px 12px}
+.fstep code{display:inline-block;margin-top:16px;font:700 24px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--blue50);color:var(--blue7);border-radius:10px;padding:6px 12px}
 .farrow{width:30px;display:flex;align-items:center;justify-content:center;color:var(--mut2);font-size:30px;font-weight:800}
 .rules{position:absolute;left:120px;top:690px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;list-style:none}
 .rules li{display:flex;gap:18px;align-items:center;font-size:32px;font-weight:700;color:var(--ink2)}
-.rules .ck{flex:none;width:48px;height:48px;border-radius:50%;background:var(--indigo);display:flex;align-items:center;justify-content:center}
+.rules .ck{flex:none;width:48px;height:48px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center}
 .rules .ck svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- 7 · results */
@@ -133,11 +130,11 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 .num{padding:36px 36px 34px;height:330px;display:flex;flex-direction:column}
 .num .n{font-size:118px;font-weight:900;letter-spacing:-5px;line-height:1;font-variant-numeric:tabular-nums}
 .num .n small{font-size:56px;letter-spacing:-2px;color:var(--mut2)}
-.num.hero .n small{color:#c7d2fe}
+.num.hero .n small{color:var(--blue200)}
 .num .t{margin-top:16px;font-size:30px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
 .num .s{margin-top:auto;font-size:21px;font-weight:600;color:var(--mut2);line-height:1.3}
-.num.hero{background:var(--indigo);border-color:var(--indigo);color:#fff;box-shadow:0 24px 60px rgba(79,70,229,.35)}
-.num.hero .s{color:#c7d2fe}
+.num.hero{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 24px 60px rgba(0,113,227,.35)}
+.num.hero .s{color:var(--blue200)}
 .num .g{color:var(--green)}
 .oos{position:absolute;left:120px;top:716px;width:1680px;padding:30px 40px;display:flex;align-items:center;gap:40px}
 .oos .l{font-size:30px;font-weight:800;width:520px;line-height:1.2}
@@ -150,7 +147,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 /* ---------- 8 · business model */
 .plans{position:absolute;left:120px;top:330px;width:1680px;display:grid;grid-template-columns:2fr 3fr;gap:30px}
 .grp .gl{font-size:24px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--mut2);margin-bottom:16px}
-.grp .gl b{color:var(--indigo)}
+.grp .gl b{color:var(--blue)}
 .row{display:grid;gap:18px}
 .grp.b2c .row{grid-template-columns:1fr 1fr}
 .grp.b2b .row{grid-template-columns:1fr 1fr 1fr}
@@ -161,52 +158,52 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 .plan .pp small{font-size:24px;font-weight:700;letter-spacing:0;color:var(--mut2);margin-left:4px}
 .plan ul{margin-top:auto;list-style:none;display:flex;flex-direction:column;gap:8px}
 .plan li{font-size:21px;font-weight:600;color:var(--mut);line-height:1.25;padding-left:24px;position:relative}
-.plan li::before{content:'';position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;background:var(--indigo)}
-.plan.main{border:3px solid var(--indigo);box-shadow:0 24px 60px rgba(79,70,229,.22)}
-.plan.main .tag{align-self:flex-start;margin-bottom:12px;background:var(--indigo);color:#fff;font-size:18px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border-radius:999px;padding:6px 14px}
-.plan.pro .pp{background:linear-gradient(90deg,var(--indigo),var(--violet),var(--fuchsia));-webkit-background-clip:text;background-clip:text;color:transparent}
+.plan li::before{content:'';position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.plan.main{border:3px solid var(--blue);box-shadow:0 24px 60px rgba(0,113,227,.22)}
+.plan.main .tag{align-self:flex-start;margin-bottom:12px;background:var(--blue);color:#fff;font-size:18px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border-radius:999px;padding:6px 14px}
+.plan.pro .pp{color:var(--blue)}
 .motto{position:absolute;left:120px;top:830px;width:1680px;font-family:var(--serif);font-size:44px;letter-spacing:-.5px;color:var(--ink2)}
-.motto em{font-style:normal;color:var(--indigo)}
+.motto em{font-style:normal;color:var(--blue)}
 
 /* ---------- 9 · go to market */
 .gtm{position:absolute;left:120px;top:350px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .gtm .card{padding:36px 32px;height:390px;display:flex;flex-direction:column}
-.gtm .st{font-size:22px;font-weight:800;letter-spacing:3px;color:var(--indigo)}
+.gtm .st{font-size:22px;font-weight:800;letter-spacing:3px;color:var(--blue)}
 .gtm h4{margin-top:14px;font-size:38px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
 .gtm p{margin-top:14px;font-size:25px;font-weight:500;color:var(--mut);line-height:1.32}
-.gtm .card:first-child{background:var(--indigo);border-color:var(--indigo);color:#fff}
-.gtm .card:first-child .st{color:#c7d2fe} .gtm .card:first-child p{color:#e0e7ff}
+.gtm .card:first-child{background:var(--blue);border-color:var(--blue);color:#fff}
+.gtm .card:first-child .st{color:var(--blue200)} .gtm .card:first-child p{color:var(--blue100)}
 .edge{position:absolute;left:120px;top:800px;width:1680px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
 .edge > div{padding:24px 30px;border-radius:20px;font-size:27px;font-weight:700;line-height:1.25;border:1px solid var(--line);background:#fff}
 .edge small{display:block;font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--mut2);margin-bottom:6px}
-.edge .us{border:3px solid var(--indigo);color:var(--indigo7)}
+.edge .us{border:3px solid var(--blue);color:var(--blue7)}
 
 /* ---------- 10 · close */
-.s10{background:radial-gradient(1100px 700px at 50% 0%,#312e81,transparent 70%),#0b1020;color:#fff}
+.s10{background:#1d1d1f;color:#fff}
 .s10 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.s10 .logo{color:#fff;font-size:120px} .s10 .logo b{color:#a5b4fc}
+.s10 .logo{color:#fff;font-size:120px} .s10 .logo b{color:var(--blueDark)}
 .s10 .big{margin-top:60px;font-family:var(--serif);font-size:78px;letter-spacing:-1.5px;line-height:1.12;max-width:1500px}
-.s10 .big em{font-style:normal;color:#a5b4fc}
-.s10 .team{margin-top:70px;font-size:36px;font-weight:700;color:#c7d2fe}
+.s10 .big em{font-style:normal;color:var(--blueDark)}
+.s10 .team{margin-top:70px;font-size:36px;font-weight:700;color:#a1a1a6}
 .s10 .team b{color:#fff;font-weight:900}
 
 /* ---------- speaker notes + timer (rehearsal only) */
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(15,23,42,.94);color:#e2e8f0;font:500 18px/1.5 var(--sans);padding:18px 26px 22px;display:none;z-index:50}
 #notes.show{display:block}
-#notes h5{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#a5b4fc;margin-bottom:6px}
+#notes h5{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--blue300);margin-bottom:6px}
 #timer{position:fixed;right:18px;top:14px;z-index:60;background:rgba(15,23,42,.9);color:#fff;font:800 22px ui-monospace,Menlo,monospace;padding:6px 14px;border-radius:10px;display:none}
 #timer.show{display:block} #timer.over{background:var(--red)}
-#progress{position:absolute;left:0;bottom:0;height:6px;background:var(--indigo);transition:width .45s var(--ease);z-index:6}
+#progress{position:absolute;left:0;bottom:0;height:6px;background:var(--blue);transition:width .45s var(--ease);z-index:6}
 </style>
 </head>
 <body>
 <div id="stage">
 
-<div id="brandSm"><span class="logo"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#4f46e5"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span></div>
+<div id="brandSm"><span class="logo"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#0071e3"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span></div>
 
 <!-- 1 · TITLE -->
 <section class="slide s1">
-  <div class="big rv"><span class="logo"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#4f46e5"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span></div>
+  <div class="big rv"><span class="logo"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#0071e3"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span></div>
   <p class="line rv" style="--d:.25s">Before you share it, see <em>the sentence it came from</em>, or learn that there isn’t one.</p>
   <div class="team rv" style="--d:.45s"><span class="pill">Team HANume</span><span class="han"><b>H</b>aris · <b>A</b>nel · <b>N</b>adža</span><span>· Burch SaaS Hackathon</span></div>
   <div class="note">0:00–0:10. "We are team HANume: Haris, Anel and Nadža. This is FactCheck."</div>
@@ -353,7 +350,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
   <div class="edge">
     <div class="rv" style="--d:.5s"><small>Fact-checking desk</small>Accurate, but slow and expensive</div>
     <div class="rv" style="--d:.6s"><small>AI chatbot</small>Fast, but can invent a source</div>
-    <div class="us rv" style="--d:.7s"><small style="color:var(--indigo)">FactCheck</small>Fast, and can’t invent a source</div>
+    <div class="us rv" style="--d:.7s"><small style="color:var(--blue)">FactCheck</small>Fast, and can’t invent a source</div>
   </div>
   <div class="note">3:40–3:50. "We start with newsrooms, because they pay for every mistake: three pilots, one month free. The free add-on brings users, and teachers bring their schools."</div>
 </section>
@@ -361,7 +358,7 @@ h2{position:absolute;left:120px;top:150px;font-family:var(--serif);font-size:84p
 <!-- 10 · CLOSE -->
 <section class="slide s10">
   <div class="c">
-    <span class="logo rv"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#6366f1"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span>
+    <span class="logo rv"><svg viewBox="0 0 32 32"><path d="M16 2 4 6.5v8.2c0 7.4 5.1 13.4 12 15.3 6.9-1.9 12-7.9 12-15.3V6.5L16 2Z" fill="#0071e3"/><path d="m10.5 16.2 3.8 3.8 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fact<b>Check</b></span></span>
     <p class="big rv" style="--d:.25s">FactCheck doesn’t guess. It shows <em>the sentence</em>, or says there isn’t one.</p>
     <p class="team rv" style="--d:.5s">Team HANume · <b>H</b>aris · <b>A</b>nel · <b>N</b>adža · Thank you</p>
   </div>

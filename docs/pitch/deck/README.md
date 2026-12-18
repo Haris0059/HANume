@@ -1,7 +1,7 @@
 # FactCheck 4-minute pitch deck
 
 Open `index.html` in Chrome (double-click works, no internet needed). Colours and logo are the web app's
-(`frontend/src/shared/components/ui.tsx`: indigo shield, "Fact**Check**"; verdict colours from `ResultCard.tsx`).
+(Apple blue `#0071e3` shield and "Fact**Check**" from `frontend/src/shared/components/ui.tsx`, no gradients, D55/D56; verdict colours from `ResultCard.tsx`).
 
 | Key | Action |
 |---|---|
@@ -26,7 +26,7 @@ Open `index.html` in Chrome (double-click works, no internet needed). Colours an
 | 10 | Close | 3:50 |
 
 ## Where things come from
-- `assets/demo.mp4`: screen recording of the web app (`npm run dev`, 18 Dec 2026), 26 s, silent.
+- `assets/demo.mp4`: screen recording of the web app in its blue design (`npm run dev` on main 635c8f8, 18 Dec 2026), 27 s, silent.
   **Recorded in demo mode (fake API, sample data)**, so a yellow "Demo mode" bar and "demo data" tags are visible.
   To replace it with a recording of the real backend, save the new clip as `assets/demo.mp4` (16:9, silent).
 - `assets/fc302-shared.png`, `assets/s02-original.png`: from `data/sample-pack/` (FC-302 and S-02).
