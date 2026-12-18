@@ -64,3 +64,20 @@ def test_overlay_marks_regions_in_red(tmp_path):
     r, g, b = overlay.getpixel((first.x - 6, first.y + first.h // 2))  # on the red outline
     assert r > 200 and g < 50 and b < 50
     assert overlay.getpixel((20, 880)) == Image.open(FC_302).convert("RGB").getpixel((20, 880))
+
+
+@pytest.mark.parametrize("quality", [70, 30])
+def test_recompressed_genuine_screenshot_is_not_flagged(tmp_path, quality):
+    # Chat apps re-save screenshots as JPEG. That noise alone must never look like an edit.
+    jpeg = tmp_path / "S-02.jpg"
+    Image.open(S_02).convert("RGB").save(jpeg, quality=quality)
+    assert diff_images(jpeg, S_02).regions == []
+
+
+@needs_tesseract
+@pytest.mark.parametrize("quality", [70, 30])
+def test_recompressed_edited_screenshot_still_shows_the_edits(tmp_path, quality):
+    jpeg = tmp_path / "FC-302.jpg"
+    Image.open(FC_302).convert("RGB").save(jpeg, quality=quality)
+    diff = diff_images(jpeg, S_02, read_image(jpeg))
+    assert [r.words for r in diff.regions] == [["40%"], ["2.80"], ["40", "percent"]]

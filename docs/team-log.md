@@ -44,6 +44,10 @@ Add a row whenever you decide something. Newest at the bottom.
 | D29 | 2026-12-18 | `POST /api/checks` takes multipart (`text`, `image`, `image_url`, `page_url`) and works without login (guest, `X-Guest-Id`) | That is what the frontend sends (frontend/README.md). Guest limits are not counted yet | Haris |
 | D30 | 2026-12-18 | `image_url` (extension right-click) is refused with 422 for now; the web app uploads the file | Fetching any address the browser sends lets the server be pointed at internal addresses; needs an allow-list first | Haris |
 | D31 | 2026-12-18 | Uploads and overlays saved under `backend/storage/` with random names, served at `/files`; links are absolute (`PUBLIC_URL`) | Web app and extension run on other origins, so a relative link would point at them | Haris |
+| D32 | 2026-12-18 | Backend plans = Nadza's list (D20, D21): Free €0 (10 checks/day, 3 of them images), Pro €4.99/month (300), Newsroom €249/month (3,000, 5 seats), School €390/year (no check limit set yet). DB and `frontend/src/shared/plans.ts` hold the same list | The DB (Free/School/Newsroom) and the frontend (Free/Pro/Newsroom) disagreed, so choosing Pro failed. Haris picked Nadza's list. Prices are still assumptions | Haris |
+| D33 | 2026-12-18 | Checks are saved (`checks`, `check_claims`, `image_findings`); guests too, with `guest_id` instead of a user. Usage counts per organisation (or guest) in the plan's period; 402 when used up. Review queue = checks of your organisation that need review and have no review yet | History, review queue and limits need saved checks; limits per organisation because the organisation pays | Haris |
+| D34 | 2026-12-18 | Review decisions = the frontend's: `confirm`, `change_verdict` (note required), `send_to_reporter` | The old `confirm`/`override` + new verdict did not match what the review screen sends | Haris |
+| D35 | 2026-12-18 | Pixel diff blurs both images by 1 px before comparing | Tested on new data: a genuine screenshot re-saved as JPEG (as chat apps do) lit up in 31 places. With the blur: 0 at JPEG quality 70/50/30, real edits still found | Haris |
 
 ## AI tool use
 

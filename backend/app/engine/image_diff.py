@@ -10,15 +10,19 @@ text diff has to do the work alone.
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from app.engine.ocr import OcrResult, Word
 
 # A pixel counts as changed when its grey-level difference is above this (0-255).
 # Measured on FC-302 vs S-02: the pasted patches' off-white background differs by 8, the
-# changed glyphs by up to 255. 24 ignores faint background tints and light re-compression
-# but keeps every changed letter.
+# changed glyphs by up to 255. 24 ignores faint background tints but keeps every changed letter.
 PIXEL_THRESHOLD = 24
+# Both images are blurred this much (px) before comparing. Chat apps re-save screenshots as
+# JPEG, which adds noise up to ~60 grey levels around every letter: without the blur a genuine
+# re-compressed screenshot lit up in 31 places. After it the noise is 0 and real edits still
+# show (tested on a new page, JPEG quality 70/50/30).
+BLUR = 1
 # Changed pixels closer than about this many pixels belong to one region: the letters of
 # "40 percent" are separate blobs but one edit. Lines of text are 40+ px apart, so separate
 # edits on separate lines stay separate.
@@ -66,9 +70,9 @@ def diff_images(edited: str | Path, source: str | Path, ocr: OcrResult | None = 
         reason = f"sizes differ ({a.size[0]}x{a.size[1]} vs {b.size[0]}x{b.size[1]})"
         return PixelDiff(compared=False, reason=reason, regions=[])
 
-    mask = (
-        ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > PIXEL_THRESHOLD else 0)
-    )
+    a, b = a.filter(ImageFilter.GaussianBlur(BLUR)), b.filter(ImageFilter.GaussianBlur(BLUR))
+    diff = ImageChops.difference(a, b).convert("L")
+    mask = diff.point(lambda v: 255 if v > PIXEL_THRESHOLD else 0)
     regions = []
     for x0, y0, x1, y1 in _changed_boxes(mask):
         pixels = mask.crop((x0, y0, x1, y1)).histogram()[255]
