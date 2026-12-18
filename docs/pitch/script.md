@@ -4,16 +4,19 @@ Slides: [`deck/`](deck/) (open `deck/index.html`, press N for these notes per sl
 
 Speaker: Nadza. Demo driver: Haris or Anel. Times are cumulative.
 
-| Time | Section | What to say / show |
+| Time | Slide | What to say / show |
 |---|---|---|
-| 0:00–0:30 | **Hook** | "This bus-fare announcement is going around. Real logo, real layout. One number changed. Last month a local newsroom shared an edited screenshot like this, and the correction got more readers than the story." *(Varnholt Courier, sample pack)* |
-| 0:30–1:00 | **Problem** | Tips arrive by WhatsApp, Facebook, X and email, dozens a day. Editors, teachers and moderators must decide quickly: share, publish, delete? Chatbots answer fast, but they can invent a source. |
-| 1:00–1:15 | **Pitch line** | "FactCheck: before you share it, see the sentence it came from, or learn that there isn't one." |
-| 1:15–2:30 | **Live demo** | 1. Right-click the FC-302 screenshot ("Bus fares up 40%") → side panel. 2. Show: **contradicted**, quote *"This is a rise of 4 percent."* from Varnholt Transit Authority. 3. Show the red boxes: the screenshot differs from the published page at "40%" and "2.80". 4. Type "Varnholt will host the 2030 Olympics" → **no evidence**, sent to review. |
-| 2:30–3:00 | **Why trust it** | "Our AI is not allowed to write quotes. It points to a sentence ID; the quote comes from our database. The verdict is computed by code. Anything unclear goes to a person. Every AI call is logged, so we can explain every result." |
-| 3:00–3:30 | **Business** | Free add-on for everyone, Pro €4.99/month when you need more. Newsrooms €249/month up to 10 people, then €29 per seat. Schools and universities €499/year. First step: 3 newsroom pilots. |
-| 3:30–3:50 | **Testing** | "24 out of 24 correct, 0 invented sources, 0 false alarms. On 24 new claims: 20 right, 4 no evidence, 0 wrong." *(from test-plan.md, run 18 Dec 2026)* |
-| 3:50–4:00 | **Close** | "FactCheck doesn't guess. It shows the sentence, or says there isn't one. Team HANume: Haris, Anel, Nadža. Thank you." |
+| 0:00–0:10 | 1 · **Title** | "This is FactCheck. Before you share it, see the sentence it came from, or learn that there isn't one." |
+| 0:10–0:35 | 2 · **Problem** | "Faking a screenshot takes a minute. This one has a real logo and a real layout; only the number changed: 4 percent became 40. Checking it by hand takes hours. Share one fake, and people stop trusting you." *(Sample pack: a newsroom shared an edited screenshot last month; the correction got more readers than the story.)* |
+| 0:35–0:55 | 3 · **Who faces it** | Journalists, teachers, moderators, everyone. Today: a fact-checking desk (accurate, slow, expensive) or an AI chatbot (fast, can invent a source). |
+| 0:55–1:50 | 4 · **How it works + demo** | Video (or live demo): FC-302 screenshot → **contradicted**, quote *"This is a rise of 4 percent."* from Varnholt Transit Authority; then "Varnholt will host the 2030 Olympics" → **no evidence**, sent to a person. |
+| 1:50–2:15 | 5 · **Edited screenshot** | Three places differ from the published page: headline, price, percentage. We show the difference; a person decides. |
+| 2:15–2:40 | 6 · **Why trust it** | Quotes come from the source, never from the AI. Fixed rules decide the verdict. Not sure? A person checks it. Every AI step is saved. |
+| 2:40–3:00 | 7 · **Testing** | "24 out of 24 correct, 0 invented sources, 0 false alarms. On 24 new claims: 20 right, 4 no evidence, 0 wrong." *(from test-plan.md, run 18 Dec 2026)* |
+| 3:00–3:25 | 8 · **Business model** | B2C: Free (10 checks a day), Pro €4.99/month, freemium like Spotify. B2B: Newsroom €249/month up to 10 people, Enterprise €29 per seat, Education €499/year. |
+| 3:25–3:40 | 9 · **Go to market** | 3 newsroom pilots (one month free), free add-on, Free → Pro, schools via teachers. |
+| 3:40–3:50 | 10 · **Team** | "Haris built the backend, Anel the frontend, and I did the business model and this pitch." |
+| 3:50–4:00 | 11 · **Close** | "FactCheck doesn't guess. It shows the sentence, or says there isn't one. Thank you." |
 
 ## Backup if the demo fails
 Pre-recorded screen capture of the same flow, plus screenshots in the slides.
