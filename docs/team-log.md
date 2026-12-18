@@ -41,6 +41,9 @@ Add a row whenever you decide something. Newest at the bottom.
 | D26 | 2026-12-18 | Pixel diff only between images of exactly the same size; no resizing | Resizing blurs pixels and creates false alarms; FC-302 and S-02 are both 900×900 | Haris |
 | D27 | 2026-12-18 | CORS: exact web-app origin + `allow_origin_regex` for `chrome-extension://<id>` | A wildcard inside `allow_origins` is matched literally; tested: the extension got 400 with it, 200 with the regex | Haris |
 | D28 | 2026-12-18 | Pixel diff: changed pixel = grey difference > 24; regions list changed words and, separately, words only pushed along the line ("moved") | Patch background differs by 8, glyphs up to 255, so 24 keeps letters and ignores tints. FC-302's wider "40%" shifts "from 1" 34 px: real pixel change, but not an edit, so the reviewer sees it as moved | Haris |
+| D29 | 2026-12-18 | `POST /api/checks` takes multipart (`text`, `image`, `image_url`, `page_url`) and works without login (guest, `X-Guest-Id`) | That is what the frontend sends (frontend/README.md). Guest limits are not counted yet | Haris |
+| D30 | 2026-12-18 | `image_url` (extension right-click) is refused with 422 for now; the web app uploads the file | Fetching any address the browser sends lets the server be pointed at internal addresses; needs an allow-list first | Haris |
+| D31 | 2026-12-18 | Uploads and overlays saved under `backend/storage/` with random names, served at `/files`; links are absolute (`PUBLIC_URL`) | Web app and extension run on other origins, so a relative link would point at them | Haris |
 
 ## AI tool use
 

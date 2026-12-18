@@ -73,11 +73,6 @@ class BillingOut(BaseModel):
 # Checks
 
 
-class CheckIn(BaseModel):
-    text: str = Field(min_length=1)
-    page_url: str | None = None
-
-
 class EvidenceOut(BaseModel):
     sentence_id: str
     stance: str  # supports / contradicts
@@ -91,12 +86,25 @@ class ClaimOut(BaseModel):
     verdict: str | None
     reasons: list[str]
     evidence: list[EvidenceOut]
+    unclear: str | None = None
+
+
+class ImageFindingOut(BaseModel):
+    kind: str  # pixel_diff / text_diff
+    detail: str  # a finding ("3 regions differ ..."), never a verdict like "FAKE"
+    overlay_url: str | None
 
 
 class CheckOut(BaseModel):
     id: int | None  # None while checks are not saved yet
+    created_at: datetime
     status: str
-    verdict: str | None
+    input_text: str | None
+    image_url: str | None
+    verdict: str
     needs_review: bool
     review_reason: str | None
+    transcript: str | None
     claims: list[ClaimOut]
+    image_findings: list[ImageFindingOut]
+    review: None = None  # reviews are not built yet

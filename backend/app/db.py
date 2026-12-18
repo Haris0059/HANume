@@ -4,6 +4,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from app.config import get_settings
+from app.engine.reference import Publisher, Source
 
 pool = ConnectionPool(get_settings().database_url, open=False, kwargs={"row_factory": dict_row})
 
@@ -72,6 +73,24 @@ def sources() -> list[dict]:
         )
         src["sentences"].append({"sentence_id": r["sentence_id"], "text": r["text"]})
     return list(by_source.values())
+
+
+def reference() -> tuple[list[Publisher], list[Source]]:
+    """Publishers and sources as the engine's objects (same as load_pack() in the tests)."""
+    publishers = [
+        Publisher(**r) for r in _all("SELECT publisher_id, name, kind, website FROM publishers")
+    ]
+    rows = _all(
+        "SELECT source_id, publisher_id, published_at, title, url, image_path, text "
+        "FROM sentence_context ORDER BY source_id, position"
+    )
+    sources: dict[str, dict] = {}
+    for r in rows:
+        text = r.pop("text")
+        sources.setdefault(r["source_id"], {**r, "sentences": []})["sentences"].append(text)
+    return publishers, [
+        Source(**{**s, "sentences": tuple(s["sentences"])}) for s in sources.values()
+    ]
 
 
 def tips() -> list[dict]:
