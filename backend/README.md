@@ -29,13 +29,16 @@ storage/       uploads and overlays (gitignored)
 
 Who calls whom: `api.py -> engine/ and db.py -> Postgres`. The engine never imports FastAPI.
 
-## Run (once the code exists)
+## Run
 
 ```bash
 cd backend
-uv sync                               # creates .venv and installs everything
+uv sync
 uv run fastapi dev app/main.py        # http://localhost:8000, API docs at /docs
 uv run pytest
 ```
+
+Settings come from the repo's `.env` (see `.env.example`): `DATABASE_URL` must use your `POSTGRES_PORT`.
+Demo login: `mina@courier.example` / `demo1234` (all demo users in `db/init/README.md`).
 
 OCR needs Tesseract on the machine: `sudo apt install tesseract-ocr` (a Dockerfile will add it later).
