@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../../shared/auth'
 import { CheckedResults } from '../../shared/components/CheckedResults'
 import { CheckForm, type Checked, type Prefill } from '../../shared/components/CheckForm'
-import { PageTitle } from '../../shared/components/ui'
+import { PageTitle, eyebrowClass } from '../../shared/components/ui'
 import { go } from '../router'
 
 // Claims from data/sample-pack/claims.csv, to try the product with one click.
@@ -30,11 +30,11 @@ export function NewCheckPage() {
   return (
     <div>
       {!user && (
-        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-indigo-500 bg-indigo-50 px-5 py-3">
-          <p className="flex-1 text-indigo-950">
+        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-blue-500 bg-blue-50 px-5 py-3">
+          <p className="flex-1 text-blue-950">
             You are on the <b>Free plan</b> without an account: 10 checks a day, 3 of them with images. Sign up to keep your history.
           </p>
-          <a href="#/register" className="font-semibold text-indigo-700 underline-offset-4 transition-colors hover:text-indigo-500 hover:underline">
+          <a href="#/register" className="font-semibold text-blue-700 underline-offset-4 transition-colors hover:text-blue-500 hover:underline">
             Sign up free →
           </a>
         </div>
@@ -46,16 +46,16 @@ export function NewCheckPage() {
         <div className="space-y-10 lg:pr-10">
           <CheckForm large onResults={setResults} onUpgrade={() => go('pricing')} prefill={prefill} />
           <section>
-            <h2 className="border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Try an example</h2>
+            <h2 className={`border-b border-slate-200 pb-2 ${eyebrowClass} text-slate-500`}>Try an example</h2>
             <ul className="divide-y divide-slate-100">
               {EXAMPLES.map((t) => (
                 <li key={t}>
                   <button
                     onClick={() => setPrefill({ text: t, nonce: Date.now() })}
-                    className="group flex w-full items-center gap-3 py-2.5 text-left text-slate-700 transition-colors duration-200 hover:text-indigo-700"
+                    className="group flex w-full items-center gap-3 py-2.5 text-left text-slate-700 transition-colors duration-200 hover:text-blue-700"
                   >
                     <span className="flex-1 underline-offset-4 group-hover:underline">“{t}”</span>
-                    <span className="text-slate-300 transition-all duration-200 group-hover:text-indigo-500 motion-safe:group-hover:translate-x-0.5">→</span>
+                    <span className="text-slate-300 transition-all duration-200 group-hover:text-blue-500 motion-safe:group-hover:translate-x-0.5">→</span>
                   </button>
                 </li>
               ))}
@@ -73,7 +73,7 @@ export function NewCheckPage() {
               <ol className="mt-6 space-y-6">
                 {STEPS.map((s) => (
                   <li key={s.n} className="flex gap-4">
-                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-2 border-indigo-600 text-base font-bold text-indigo-700">{s.n}</span>
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-2 border-blue-600 text-base font-bold text-blue-700">{s.n}</span>
                     <div>
                       <p className="font-semibold text-slate-900">{s.title}</p>
                       <p className="text-slate-600">{s.text}</p>
@@ -81,7 +81,7 @@ export function NewCheckPage() {
                   </li>
                 ))}
               </ol>
-              <h3 className="mt-10 border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">What the verdicts mean</h3>
+              <h3 className={`mt-10 border-b border-slate-200 pb-2 ${eyebrowClass} text-slate-500`}>What the verdicts mean</h3>
               <dl className="mt-1 grid gap-x-8 sm:grid-cols-2">
                 {[
                   ['bg-emerald-600', 'Supported', 'a source says the same'],

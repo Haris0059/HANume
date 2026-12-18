@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Icon as UiIcon } from './ui'
+import { Icon as UiIcon, PRESS, eyebrowClass } from './ui'
 import type { CheckResult, Claim, Evidence, Verdict } from '../types'
 
 // One colour per verdict, used everywhere (stamp, badges, claim bars, history list):
@@ -136,7 +136,7 @@ function CopyButton({ result }: { result: CheckResult }) {
   return (
     <button
       onClick={() => void copy()}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-white/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-300 transition-all duration-200 hover:bg-white hover:text-slate-900 hover:shadow-sm motion-safe:active:scale-95"
+      className={`inline-flex items-center gap-1.5 rounded-lg bg-white/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm ${PRESS}`}
     >
       <UiIcon name={copied ? 'check' : 'copy'} className="h-3.5 w-3.5" />
       {copied ? 'Copied' : 'Copy result'}
@@ -169,9 +169,9 @@ function VerdictBanner({ result }: { result: CheckResult }) {
     checkedOn,
   ].filter(Boolean)
   return (
-    <section className={`rounded-md border-t-4 px-5 pb-3.5 pt-4 ${v.paper}`} aria-label={`Verdict: ${v.label}`}>
+    <section className={`rounded-lg border-t-4 px-5 pb-3.5 pt-4 ${v.paper}`} aria-label={`Verdict: ${v.label}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Our verdict</p>
+        <p className={`${eyebrowClass} text-slate-500`}>Our verdict</p>
         <Stamp verdict={result.verdict} />
       </div>
       <h3 className={`mt-2 font-serif text-2xl leading-tight ${v.ink}`}>{v.headline}</h3>
@@ -199,7 +199,7 @@ function KeyEvidence({ result }: { result: CheckResult }) {
       <span aria-hidden="true" className={`absolute right-0 -top-2 select-none font-serif text-7xl leading-none ${v.accent} opacity-20`}>
         “
       </span>
-      <p className={`relative mb-2 text-xs font-semibold uppercase tracking-[0.18em] ${v.accent}`}>
+      <p className={`relative mb-2 ${eyebrowClass} ${v.accent}`}>
         {result.verdict === 'supported' ? 'The source confirms it' : 'What the source actually says'}
       </p>
       <blockquote className="relative font-serif text-lg leading-snug text-slate-900">{e.quote}</blockquote>
@@ -208,7 +208,7 @@ function KeyEvidence({ result }: { result: CheckResult }) {
         <span className="font-semibold text-slate-800">{e.source.publisher}</span>
         <span>{e.source.published_at}</span>
         <SourceTrust e={e} />
-        <a href={e.source.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium text-indigo-600 transition-colors hover:text-indigo-500">
+        <a href={e.source.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium text-blue-600 transition-colors duration-200 hover:text-blue-500">
           Open source <UiIcon name="external" className="h-3 w-3" />
         </a>
       </figcaption>
@@ -220,7 +220,7 @@ function KeyEvidence({ result }: { result: CheckResult }) {
 function SourceTrust({ e }: { e: Evidence }) {
   if (e.counted)
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">
+      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-blue-200">
         <Icon className="h-3 w-3">
           <path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" />
           <path d="m9 12 2 2 4-4" />
@@ -255,7 +255,7 @@ function EvidenceItem({ e }: { e: Evidence }) {
       <blockquote className={`text-sm italic ${e.counted ? 'text-slate-900' : 'text-slate-500'}`}>“{e.quote}”</blockquote>
       <p className="mt-2 text-xs text-slate-600">
         <span className="font-medium text-slate-800">{e.source.publisher}</span> · {e.source.published_at} ·{' '}
-        <a href={e.source.url} target="_blank" rel="noreferrer" className="text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline">
+        <a href={e.source.url} target="_blank" rel="noreferrer" className="text-blue-600 underline-offset-4 decoration-blue-300 transition-colors duration-200 hover:text-blue-500 hover:underline">
           {e.source.title}
         </a>{' '}
         <span className="text-slate-400">({e.sentence_id})</span>
@@ -264,7 +264,7 @@ function EvidenceItem({ e }: { e: Evidence }) {
         <p className="mt-1.5 text-xs text-slate-500">
           <span className="font-medium text-slate-600">Why: </span>
           {e.reason}
-          {e.decided_by === 'ai' && <span className="ml-1 rounded bg-violet-100 px-1 py-0.5 text-[10px] font-semibold text-violet-700">AI</span>}
+          {e.decided_by === 'ai' && <span className="ml-1 rounded bg-blue-100 px-1 py-0.5 text-[0.65rem] font-semibold text-blue-700">AI</span>}
         </p>
       )}
     </li>
@@ -302,7 +302,7 @@ export function ResultCard({ result }: { result: CheckResult }) {
       <KeyEvidence result={result} />
 
       {result.review ? (
-        <p className="border-l-4 border-indigo-400 bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+        <p className="border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-blue-900">
           Reviewed by {result.review.reviewer_email}: <b>{reviewLabel(result.review.decision)}</b>
           {result.review.note && <> · “{result.review.note}”</>}
         </p>
@@ -314,7 +314,7 @@ export function ResultCard({ result }: { result: CheckResult }) {
         )
       )}
 
-      {result.image_url && <img src={result.image_url} alt="Checked image" className="max-h-64 rounded border border-slate-200" />}
+      {result.image_url && <img src={result.image_url} alt="Checked image" className="max-h-64 rounded-lg border border-slate-200" />}
 
       {result.image_findings.length > 0 && (
         <div className="border-l-4 border-orange-500 bg-orange-50 px-3 py-2.5">
@@ -324,7 +324,7 @@ export function ResultCard({ result }: { result: CheckResult }) {
               <li key={i}>
                 {f.detail}
                 {f.overlay_url && (
-                  <a href={f.overlay_url} target="_blank" rel="noreferrer" className="ml-1 text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline">
+                  <a href={f.overlay_url} target="_blank" rel="noreferrer" className="ml-1 text-blue-600 underline-offset-4 decoration-blue-300 transition-colors duration-200 hover:text-blue-500 hover:underline">
                     Show differences
                   </a>
                 )}
@@ -342,7 +342,7 @@ export function ResultCard({ result }: { result: CheckResult }) {
       )}
 
       {result.claims.length > 0 && (
-        <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{result.claims.length > 1 ? 'Evidence for each claim' : 'All evidence'}</p>
+        <p className={`pt-1 ${eyebrowClass} text-slate-500`}>{result.claims.length > 1 ? 'Evidence for each claim' : 'All evidence'}</p>
       )}
       <div className="space-y-5">
         {result.claims.length === 0 ? (

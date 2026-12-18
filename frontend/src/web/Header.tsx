@@ -3,7 +3,7 @@ import { api } from '../shared/api'
 import { onChecksChanged } from '../shared/events'
 import { useAuth } from '../shared/auth'
 import { periodWord, planById, usagePeriod } from '../shared/plans'
-import { ButtonLink, Icon, Logo } from '../shared/components/ui'
+import { ButtonLink, Icon, Logo, PRESS } from '../shared/components/ui'
 import { go } from './router'
 
 /** Same width and side padding as <main>, so the header lines up with the page. */
@@ -44,19 +44,19 @@ function NavLink({ to, icon, active, children, badge }: { to: string; icon: keyo
     <a
       href={`#/${to}`}
       aria-current={active ? 'page' : undefined}
-      className={`group relative flex h-full items-center gap-2 whitespace-nowrap px-3 text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${
-        active ? 'text-indigo-700' : 'text-slate-600 hover:text-slate-900'
+      className={`group relative flex h-full items-center gap-2 whitespace-nowrap px-3 text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
+        active ? 'text-blue-700' : 'text-slate-600 hover:text-slate-900'
       }`}
     >
-      <span className={`transition-colors duration-200 ${active ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'}`}>
+      <span className={`transition-colors duration-200 ${active ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}`}>
         <NavIcon name={icon} />
       </span>
       {children}
       {!!badge && <span className="rounded-full bg-amber-500 px-1.5 py-px text-xs font-semibold text-white">{badge}</span>}
       {/* underline: full when active, grows in on hover */}
       <span
-        className={`absolute inset-x-3 bottom-0 h-0.5 origin-center rounded-full transition-transform duration-300 ease-out ${
-          active ? 'scale-x-100 bg-indigo-600' : 'scale-x-0 bg-slate-300 group-hover:scale-x-100'
+        className={`absolute inset-x-3 bottom-0 h-0.5 origin-center rounded-full transition-transform duration-300 ${
+          active ? 'scale-x-100 bg-blue-600' : 'scale-x-0 bg-slate-300 group-hover:scale-x-100'
         }`}
       />
     </a>
@@ -76,12 +76,12 @@ function UsagePill() {
     <a
       href="#/pricing"
       title={`${plan.name} plan${user ? '' : ' (no account)'}: ${label} checks ${when}. Click to see plans.`}
-      className="group flex items-center gap-2.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3.5 text-sm transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      className={`group flex items-center gap-2.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3.5 text-sm ${PRESS} hover:border-blue-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
     >
-      <span className="font-semibold text-slate-800 group-hover:text-indigo-700">{plan.name}</span>
+      <span className="font-semibold text-slate-800 group-hover:text-blue-700">{plan.name}</span>
       {limit !== null && (
         <span className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200">
-          <span className={`block h-full rounded-full transition-all duration-500 ${low ? 'bg-amber-500' : 'bg-indigo-500'}`} style={{ width: `${pct}%` }} />
+          <span className={`block h-full rounded-full transition-all duration-500 ${low ? 'bg-amber-500' : 'bg-blue-500'}`} style={{ width: `${pct}%` }} />
         </span>
       )}
       <span className="tabular-nums text-slate-600">{label}</span>
@@ -108,7 +108,7 @@ function AccountMenu() {
 
   if (!user) return null
   const item =
-    'flex w-full items-center rounded-md px-3 py-2 text-left text-sm text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900'
+    'flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900'
   return (
     <div ref={ref} className="relative">
       <button
@@ -116,9 +116,9 @@ function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         title={user.email}
-        className="flex items-center gap-1 rounded-full py-1 pl-1 pr-2 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className={`flex items-center gap-1 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100 ${PRESS} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold uppercase text-white">{user.email[0]}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold uppercase text-white">{user.email[0]}</span>
         <svg viewBox="0 0 20 20" className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="currentColor" aria-hidden="true">
           <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z" />
         </svg>
@@ -188,7 +188,7 @@ export function Header({ page }: { page: string }) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur-md">
       <div className={`${CONTAINER} flex h-16 items-center gap-6 lg:gap-10`}>
-        <a href="#/" className="flex-none rounded-lg transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        <a href="#/" className="flex-none rounded-lg transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
           <Logo size="lg" />
         </a>
         <nav className="hidden h-full items-stretch md:flex" aria-label="Main">
@@ -199,7 +199,7 @@ export function Header({ page }: { page: string }) {
             <UsagePill />
           </div>
           {user && user.plan === 'free' && page !== 'pricing' && (
-            <ButtonLink href="#/pricing" variant="upgrade" className="duration-500">
+            <ButtonLink href="#/pricing" variant="upgrade">
               <Icon name="sparkle" className="h-4 w-4" />
               Upgrade
             </ButtonLink>

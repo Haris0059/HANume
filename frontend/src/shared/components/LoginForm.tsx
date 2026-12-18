@@ -25,7 +25,7 @@ export function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | '
   }
 
   const input =
-    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow duration-200 hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100'
+    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow duration-200 hover:border-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100'
   return (
     <form onSubmit={submit} className="space-y-3">
       <SectionTitle>{mode === 'login' ? 'Log in' : 'Create an account'}</SectionTitle>
@@ -51,7 +51,7 @@ export function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | '
       </Button>
       <p className="text-center text-sm text-slate-600">
         {mode === 'login' ? 'No account yet? ' : 'Already have an account? '}
-        <button type="button" className="font-medium text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
+        <button type="button" className="font-medium text-blue-600 underline-offset-4 decoration-blue-300 transition-colors duration-200 hover:text-blue-500 hover:underline" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'Sign up' : 'Log in'}
         </button>
       </p>

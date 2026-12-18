@@ -16,7 +16,7 @@ function CurrentPlan() {
   return (
     <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center gap-x-8 gap-y-3 border-y border-slate-200 py-5">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">Your plan</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-blue-600">Your plan</p>
         <p className="text-2xl font-semibold text-slate-900">
           {plan.name}{' '}
           <span className="text-base font-normal text-slate-500">
@@ -32,7 +32,7 @@ function CurrentPlan() {
         </div>
         {limit !== null && (
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500" style={{ width: `${Math.max(pct, 3)}%` }} />
+            <div className="h-full rounded-full bg-blue-500 transition-all duration-500" style={{ width: `${Math.max(pct, 3)}%` }} />
           </div>
         )}
       </div>
@@ -91,9 +91,9 @@ export function PricingPage() {
     const tag = current ? 'Your plan' : !user && lit(p) ? (p.audience === 'organisation' ? 'For most newsrooms' : 'Most popular') : null
 
     return (
-      <div key={p.id} className={`relative flex flex-col rounded-lg bg-white p-6 transition-colors duration-200 ${lit(p) ? 'border-2 border-indigo-600' : 'border border-slate-200 hover:border-slate-400'}`}>
+      <div key={p.id} className={`relative flex flex-col rounded-lg bg-white p-6 transition-colors duration-200 ${lit(p) ? 'border-2 border-blue-600' : 'border border-slate-200 hover:border-slate-400'}`}>
         {tag && (
-          <span className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+          <span className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white">
             {current && <Icon name="check" className="h-3 w-3" />}
             {tag}
           </span>
@@ -108,7 +108,7 @@ export function PricingPage() {
         <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700">
           {p.features.map((f) => (
             <li key={f} className="flex items-start gap-2">
-              <Icon name="check" className={`mt-0.5 h-4 w-4 flex-none ${lit(p) ? 'text-indigo-600' : 'text-emerald-600'}`} />
+              <Icon name="check" className={`mt-0.5 h-4 w-4 flex-none ${lit(p) ? 'text-blue-600' : 'text-emerald-600'}`} />
               {f}
             </li>
           ))}
@@ -124,7 +124,7 @@ export function PricingPage() {
           {label}
         </Button>
         {asked === p.id && (
-          <p className="mt-3 border-l-4 border-indigo-400 bg-indigo-50 px-3 py-2 text-sm text-indigo-950 motion-safe:animate-fade-in-up">
+          <p className="mt-3 border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-blue-950 motion-safe:animate-fade-in-up">
             {p.name} is set up by our team and billed <b>yearly by invoice</b>
             {p.id === 'school' ? ', after a free trial for your teachers' : ''}. The contact form comes with the next version.
           </p>

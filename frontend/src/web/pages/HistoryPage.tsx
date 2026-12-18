@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../shared/api'
 import { useAuth } from '../../shared/auth'
 import { verdictLabel } from '../../shared/components/ResultCard'
-import { ButtonLink, ErrorText, PageTitle, Spinner } from '../../shared/components/ui'
+import { ButtonLink, ErrorText, PageTitle, PRESS, Spinner } from '../../shared/components/ui'
 import type { CheckResult, Verdict } from '../../shared/types'
 import { CheckList } from './CheckList'
 
@@ -73,7 +73,7 @@ export function HistoryPage() {
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
+                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${PRESS} ${
                     filter === f ? 'bg-slate-900 text-white' : 'text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
@@ -86,7 +86,7 @@ export function HistoryPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search your checks…"
-              className="ml-auto w-full rounded-lg border border-slate-300 px-3.5 py-2 transition-shadow duration-200 hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 sm:w-72"
+              className="ml-auto w-full rounded-lg border border-slate-300 px-3.5 py-2 transition-shadow duration-200 hover:border-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:w-72"
             />
           </div>
 
