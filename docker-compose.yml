@@ -16,6 +16,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./data:/data:ro               # sample pack, read by db/init/002_seed_sample_pack.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hanume} -d ${POSTGRES_DB:-hanume}"]
       interval: 5s

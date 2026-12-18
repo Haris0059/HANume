@@ -24,6 +24,16 @@ Add a row whenever you decide something. Newest at the bottom.
 | D15 | 2026-12-18 | Every AI call is stored in the `ai_calls` table | So we can explain every result (card: no result the team can't explain) | Team |
 | D16 | 2026-12-18 | Sample pack committed as `data/sample-pack.zip`; the unzipped folder is gitignored | Everyone has the same data after `git pull`; avoids two copies in git | Haris |
 | D17 | 2026-12-18 | Separate AI use log (`docs/ai-log.md`), filled by the `ai-log` skill + a `CLAUDE.md` rule | The card requires logging every AI use; logging automatically means nothing is forgotten under time pressure | Haris |
+| D18 | 2026-12-18 | Roles: Haris = backend + Postgres (branch `haris`), Anel = frontend + extension, Nadza = docs, business plan, pitch | Split by skill; the API contract in `architecture.md` lets both work in parallel | Haris |
+| D19 | 2026-12-18 | Our own checking engine (full-text search + rules for numbers, dates, negation, direction); AI only for reading images and as a fallback for the stance | Solving the problem ourselves is the point; rules give reasons a person can read; AI stays limited to where code can't do the job | Haris |
+| D20 | 2026-12-18 | Status / verdict columns are TEXT + CHECK, not Postgres ENUMs | Values are easy to change during the hackathon; a bad value is still rejected | Haris |
+| D21 | 2026-12-18 | Sample pack loaded by SQL in `db/init` (COPY + `pg_read_file`), not by a Python script | The DB is complete after `docker compose up`, with no backend needed; Anel can use it straight away | Haris |
+| D22 | 2026-12-18 | Business rules enforced in the DB as well as in code: evidence must reference a real sentence (FK), a finished check must have a verdict, needs_review must have a reason, anonymous publishers have `counts_as_evidence = false` | A bug in the code can't store an invented source or an unexplained review | Haris |
+| D23 | 2026-12-18 | Retrieval returns **sources**, then all their sentences are compared, not only the top sentence | Baseline test: search alone found the right sentence first for 12 of 17 text tips; FC-302 and FC-304 miss the sentence but find the right source (S-02, S-03) | Haris |
+| D24 | 2026-12-18 | Ruff (lint + format) runs on every commit through pre-commit | Same style for everyone without discussing it; catches real bugs (unused / undefined names) before they reach the branch | Haris |
+| D25 | 2026-12-18 | Images are read with **Tesseract OCR** + our own parsing, not Claude vision (replaces the image part of D8; Claude stays only for the stance fallback) | Tested on all 5 sample images: every claim line read correctly, mean confidence 90–95. Our own code can explain every result, and the AI stays limited to the one place code can't decide | Haris |
+| D26 | 2026-12-18 | Pixel diff only between images of exactly the same size; no resizing | Resizing blurs pixels and creates false alarms; FC-302 and S-02 are both 900×900 | Haris |
+| D27 | 2026-12-18 | CORS: exact web-app origin + `allow_origin_regex` for `chrome-extension://<id>` | A wildcard inside `allow_origins` is matched literally; tested: the extension got 400 with it, 200 with the regex | Haris |
 
 ## AI tool use
 
