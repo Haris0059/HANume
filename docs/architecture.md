@@ -170,8 +170,8 @@ Result of `POST /api/checks`:
 
 ```
 backend/    app/main.py, app/auth.py, app/pipeline/{read_image,match,guards,image_diff}.py, scripts/seed.py
-frontend/   React web app (login, history, review queue)
-extension/  manifest.json, background.js, sidepanel.html/js
+frontend/   one Vite project: web app (src/web) + Chrome extension (src/extension, builds to dist-extension/),
+            shared code in src/shared (API client, result card, login, plans)
 data/       sample-pack.zip (unzip → data/sample-pack/)
 docs/       architecture.md, team-log.md, test-plan.md, business plan, pitch
 ```

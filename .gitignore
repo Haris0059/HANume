@@ -27,3 +27,7 @@ venv/
 
 # Unzipped sample pack (the zip is the committed copy)
 data/sample-pack/
+
+# Frontend builds
+frontend/dist-extension/
+*.tsbuildinfo

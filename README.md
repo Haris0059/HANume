@@ -20,7 +20,7 @@ docker-compose.yml   local PostgreSQL + Adminer
 
 | Area     | Owner |
 |----------|-------|
-| Frontend | TBD   |
+| Frontend | Anel  |
 | Backend  | TBD   |
 | Docs     | TBD   |
 

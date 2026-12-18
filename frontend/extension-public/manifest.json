@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "FactCheck",
+  "version": "0.1.0",
+  "description": "Check a claim, quote or screenshot against published sources before you share it.",
+  "permissions": ["contextMenus", "sidePanel", "storage"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Open FactCheck" }
+}
