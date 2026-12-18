@@ -1,5 +1,6 @@
 """Every endpoint. Each one: read input, call db.py or the engine, return a model."""
 
+import json
 from io import BytesIO
 from pathlib import Path
 from typing import Annotated
@@ -17,6 +18,7 @@ from app.engine.ai import Ai
 from app.engine.check import check_claims, check_image, claims_to_check
 from app.engine.check import image_reasons as check_reasons
 from app.engine.match import Index
+from app.engine.post import Post, post_flags
 from app.engine.verdict import ClaimVerdict, overall
 from app.models import (
     CheckOut,
@@ -108,12 +110,20 @@ def usage(user: UserOrGuest, guest_id: GuestId = None):
     return db.usage("free", None, guest_id)
 
 
+# Enterprise (yearly contract, 11+ seats) and Education are set up by us, not switched in the app.
+INVOICE_PLANS = {"enterprise", "school"}
+
+
 @router.post("/api/billing/plan", response_model=UserOut)
 def choose_plan(body: ChoosePlanIn, user: CurrentUser):
     """No real payment in the hackathon: the plan just switches."""
     plan = db.plan(body.plan)
     if plan is None:
         raise HTTPException(422, f"Unknown plan: {body.plan}")
+    if plan["plan_id"] in INVOICE_PLANS:
+        raise HTTPException(
+            422, f"The {plan['name']} plan is sold by invoice: contact us to set it up"
+        )
     db.set_plan(user, plan["plan_id"], plan["has_review_queue"])
     return _with_usage(db.user_by_id(user["id"]))
 
@@ -157,6 +167,7 @@ def create_check(
     image: Annotated[UploadFile | None, File()] = None,
     image_url: Annotated[str | None, Form()] = None,
     page_url: Annotated[str | None, Form()] = None,
+    post: Annotated[str | None, Form()] = None,
 ):
     """
     Text and/or an uploaded image, from a logged-in user or a guest (Free plan). The image goes
@@ -164,6 +175,7 @@ def create_check(
     (rules first, the AI only for what they leave open, when an API key is set).
     """
     text = (text or "").strip() or None
+    post_details = _post(post)
     if image_url and image is None:
         # Fetching a URL the browser gave us means the server loads any address it is told to;
         # that needs an allow-list first. The web app uploads the file instead.
@@ -208,10 +220,11 @@ def create_check(
     claims = check_claims(
         claims_to_check(text, image_text),
         Index(publishers, sources),
-        s.pack_date,
+        # "Last night" in a post means the night before it was posted.
+        post_details.posted_at.date() if post_details and post_details.posted_at else s.pack_date,
         ai.ask if ai else None,
     )
-    result_all = overall(claims, image_reasons)
+    result_all = overall(claims, post_flags(post_details) + image_reasons)
 
     check_id = db.save_check(
         {
@@ -222,6 +235,7 @@ def create_check(
             "input_text": text,
             "image_path": image_path,
             "page_url": page_url,
+            "post": json.loads(post) if post_details else None,
             "transcript": transcript,
             "ocr_confidence": ocr_confidence,
             "verdict": result_all.verdict,
@@ -333,6 +347,17 @@ def _check_out(row: dict) -> CheckOut:
         ],
         review=review,
     )
+
+
+def _post(raw: str | None) -> Post | None:
+    """The post's details as JSON: account, account_created, posted_at, source_given."""
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+        return Post.from_dict(data if isinstance(data, dict) else None)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(422, f"post: not valid post details ({e})") from e
 
 
 def _claim_row(c: ClaimVerdict) -> dict:

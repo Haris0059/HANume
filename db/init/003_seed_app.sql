@@ -1,8 +1,8 @@
 -- Plans and demo accounts for local development and the demo.
--- Plans follow docs/pricing.md on the nadza branch (D20, D21): still team assumptions.
+-- Plans follow docs/business-plan.md and docs/pricing.md (D44, D45): still team assumptions.
 -- Demo password for every account: demo1234  (local only, never use in production)
 
--- From docs/pricing.md (D20, D21): team assumptions, not market data. School has no check limit there yet.
+-- Same list as frontend/src/shared/plans.ts. Newsroom's 3,000 checks a month is from D43 (to confirm).
 INSERT INTO plans (plan_id, name, price_eur, billing_period, checks_limit, image_checks_limit, limit_period,
                    reviewer_seats, has_review_queue, sort_order, for_who, features) VALUES
     ('free', 'Free', 0, 'month', 10, 3, 'day', 0, false, 1,
@@ -11,12 +11,17 @@ INSERT INTO plans (plan_id, name, price_eur, billing_period, checks_limit, image
     ('pro', 'Pro', 4.99, 'month', 300, NULL, 'month', 0, false, 2,
      'Everyday users who check often',
      ARRAY['300 checks a month', 'Image findings', 'History']),
-    ('newsroom', 'Newsroom', 249.00, 'month', 3000, NULL, 'month', 5, true, 3,
-     'Newsrooms and fact-check desks',
-     ARRAY['3,000 checks a month', '5 seats', 'Review queue for editors', 'Reviewer role']),
-    ('school', 'School', 390.00, 'year', NULL, NULL, 'month', NULL, true, 4,
-     'Schools: one licence for all teachers',
-     ARRAY['Yearly site licence', 'All teachers', 'Review queue for teachers', 'Teacher trial first']);
+    ('newsroom', 'Newsroom', 249.00, 'month', 3000, NULL, 'month', 10, true, 3,
+     'Newsrooms up to 10 people',
+     ARRAY['Up to 10 seats', '3,000 checks a month', 'Shared review queue', 'Reviewer role']),
+    -- Per seat, 11+ seats, yearly contract; sold by invoice, so the app can't switch to it.
+    ('enterprise', 'Enterprise', 29.00, 'month', NULL, NULL, 'month', NULL, true, 4,
+     'Newsrooms and media groups with 11+ people',
+     ARRAY['Everything in Newsroom', 'Single sign-on', 'Your own source library', 'Priority support']),
+    -- Shown as "Education" (schools and universities); the id stays "school". Sold by invoice.
+    ('school', 'Education', 499.00, 'year', NULL, NULL, 'month', NULL, true, 5,
+     'Schools and universities',
+     ARRAY['Per school or university faculty', 'All teachers and staff', 'Review queue', 'Teacher trial first']);
 
 INSERT INTO organizations (name, kind, plan_id) VALUES
     ('The Varnholt Courier',     'newsroom',   'newsroom'),

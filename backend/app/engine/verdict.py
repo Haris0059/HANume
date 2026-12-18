@@ -10,11 +10,20 @@ Guards:
 - nothing decides -> "no_evidence", and a person looks
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 
 from app.engine.facts import find_dates
 from app.engine.match import OWN_TOPIC, Candidate, Finding, Index, compare, retrieve
+
+# A source saying what it could NOT check: "Our reporters have not seen the original video file
+# and cannot say how it was made." Shown with a claim nobody confirms, never as a stance.
+CANNOT_VERIFY = re.compile(
+    r"\b(cannot|can't|could not|couldn't|unable to)\s+(say|confirm|verify|check|tell)\b"
+    r"|\bhave not (seen|verified|confirmed)\b|\bnot (been )?(verified|confirmed)\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -103,7 +112,23 @@ def judge_claim(claim: str, index: Index, pack_date: date) -> ClaimVerdict:
             reasons.append("Only an anonymous website speaks to this; it does not count on its own")
         else:
             reasons.append("No published sentence confirms or denies this")
-    return ClaimVerdict(claim, verdict, decided + evidence, reasons, undecided=undecided)
+    unclear = _cannot_verify(candidates) if verdict == "no_evidence" else None
+    return ClaimVerdict(
+        claim, verdict, decided + evidence, reasons, unclear=unclear, undecided=undecided
+    )
+
+
+def _cannot_verify(candidates: list[Candidate]) -> str | None:
+    """A trusted page about the claim that says what it couldn't check, quoted as it stands."""
+    for cand in candidates:
+        source = cand.sentence.source
+        if not cand.sentence.publisher.counts_as_evidence:
+            continue
+        for i, text in enumerate(source.sentences):
+            if CANNOT_VERIFY.search(text):
+                who = cand.sentence.publisher.name
+                return f'{who} could not check it ({source.source_id}#{i}): "{text}"'
+    return None
 
 
 def apply_ai(result: ClaimVerdict, answers: list[dict], allowed: set[str]) -> ClaimVerdict:

@@ -49,10 +49,12 @@ CREATE INDEX source_sentences_trgm_idx ON source_sentences USING GIN (text gin_t
 CREATE TABLE tips (
     tip_id          TEXT PRIMARY KEY,                     -- FC-301
     received_at     TIMESTAMP NOT NULL,                   -- local time, as in the pack
-    channel         TEXT NOT NULL CHECK (channel IN ('whatsapp', 'facebook', 'x', 'email', 'tip form')),
+    channel         TEXT NOT NULL CHECK (channel IN ('whatsapp', 'facebook', 'x', 'email', 'tip form',
+                                                 'video post')),
     submitted_by    TEXT NOT NULL CHECK (submitted_by IN ('reader', 'teacher', 'moderator', 'desk')),
     claim_text      TEXT,                                 -- can be empty (FC-307)
     attachment_path TEXT,                                 -- images/FC-302.png
+    post            JSONB,                                -- who posted it: account, account_created, posted_at, source_given
     CONSTRAINT tip_has_content CHECK (claim_text IS NOT NULL OR attachment_path IS NOT NULL)
 );
 
@@ -109,6 +111,7 @@ CREATE TABLE checks (
     input_text     TEXT,
     image_path     TEXT,
     page_url       TEXT,                                  -- where the extension user saw it
+    post           JSONB,                                 -- details of the post, as for tips.post
     transcript     TEXT,                                  -- OCR output for the image
     ocr_confidence NUMERIC(5,2),                          -- mean word confidence 0-100
     status         TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'error')),

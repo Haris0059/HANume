@@ -11,7 +11,7 @@ extract_facts(): all of the above for one sentence.
 import calendar
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 
 @dataclass(frozen=True)
@@ -73,7 +73,7 @@ GLUED = re.compile(r"(?<=[a-z])(?=\d)")
 
 
 def find_numbers(sentence: str) -> list[Number]:
-    text = DATES.sub(" ", GLUED.sub(" ", sentence))
+    text = TIME.sub(" ", DATES.sub(" ", GLUED.sub(" ", sentence)))  # 19:40 is a time
     numbers = []
     for m in NUMBER.finditer(text):
         raw = m["num"].lower()
@@ -110,20 +110,23 @@ DATE_PATTERN = re.compile(
     rf"|\b(?P<m3>{_M})\b(?:\s+(?P<y3>\d{{4}}))?"
     r"|\b(?P<a>\d{1,2})/(?P<b>\d{1,2})(?:/(?P<y4>\d{2,4}))?"
     r"|\b(?P<rel>this year|last year|next year|a year ago|a year earlier)"
+    r"|\b(?P<day>last night|last evening|yesterday|today|tonight"
+    r"|this (?:morning|afternoon|evening))"
     r"|\b(?P<y5>(19|20)\d{2})\b)",
     re.IGNORECASE,
 )
 RELATION = re.compile(r"\b(from|since|starting|until|till|through|by)\s+(the end of\s+)?$", re.I)
 
 
-def find_dates(sentence: str, pack_date: date) -> list[DateFact]:
+def find_dates(sentence: str, pack_date: date, today: date | None = None) -> list[DateFact]:
+    """today: the day "yesterday" and "last night" count from (a post's or a source's date)."""
     text = GLUED.sub(" ", sentence)
     dates = []
     for m in DATE_PATTERN.finditer(text):
         if m["m3"] and m["m3"] == "may":  # lowercase "may" is a verb, "May" the month
             continue
         try:
-            start, end, ambiguous = _resolve(m, pack_date)
+            start, end, ambiguous = _resolve(m, pack_date, today or pack_date)
         except ValueError:  # "30 February", "31/04": not a real date, so a person decides
             start, end, ambiguous = None, None, True
         before = RELATION.search(text[: m.start()])
@@ -133,7 +136,11 @@ def find_dates(sentence: str, pack_date: date) -> list[DateFact]:
     return dates
 
 
-def _resolve(m: re.Match, pack_date: date) -> tuple[date | None, date | None, bool]:
+def _resolve(m: re.Match, pack_date: date, today: date) -> tuple[date | None, date | None, bool]:
+    if m["day"]:
+        word = m["day"].lower()
+        day = today - timedelta(days=1) if word.startswith(("last", "yester")) else today
+        return day, day, False
     if m["rel"]:
         shift = {"this year": 0, "next year": 1}.get(m["rel"].lower(), -1)
         y = pack_date.year + shift
@@ -167,6 +174,60 @@ def _year(text: str | None, month: int, pack_date: date) -> int:
     return pack_date.year if month >= pack_date.month else pack_date.year + 1
 
 
+# Times of day, places and names: enough to say "he can't have been in two places at once"
+
+TIME = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
+TIME_SPAN = re.compile(
+    r"\b(?:from|between)\s+([01]?\d|2[0-3]):([0-5]\d)\s+(?:to|and|until|till|-)\s+"
+    r"([01]?\d|2[0-3]):([0-5]\d)\b",
+    re.IGNORECASE,
+)
+_CAP = r"[A-Z][\w'-]*"
+# "at the Varnholt TV studio", "in Rimstad", "at a public rally in Rimstad" (-> Rimstad)
+PLACE = re.compile(
+    rf"\b(?:in|at)\s+(?:(?:the|a|an)\s+)?(?:[a-z]+\s+){{0,2}}?({_CAP}(?:\s+{_CAP})*)"
+)
+NAME = re.compile(rf"\b({_CAP}(?:\s+{_CAP})+)")
+
+
+@dataclass(frozen=True)
+class TimeSpan:
+    start: int  # minutes after midnight
+    end: int
+    text: str
+
+
+def find_times(sentence: str) -> list[TimeSpan]:
+    spans, used = [], []
+    for m in TIME_SPAN.finditer(sentence):
+        a, b = int(m[1]) * 60 + int(m[2]), int(m[3]) * 60 + int(m[4])
+        spans.append(TimeSpan(a, b, m.group(0)))
+        used.append(m.span())
+    for m in TIME.finditer(sentence):
+        if not any(a <= m.start() < b for a, b in used):
+            t = int(m[1]) * 60 + int(m[2])
+            spans.append(TimeSpan(t, t, m.group(0)))
+    return spans
+
+
+def find_places(sentence: str) -> list[str]:
+    return [m[1] for m in PLACE.finditer(sentence)]
+
+
+def find_names(sentence: str) -> set[str]:
+    """Names of two or more capitalised words that are not places: "Petar Lund"."""
+    places = find_places(sentence)
+    first = sentence.split()[0] if sentence.split() else ""
+    names = set()
+    for m in NAME.finditer(sentence):
+        name = m[1]
+        if name.split()[0] == first and name.split()[0].isupper():
+            name = " ".join(name.split()[1:])  # "LEAKED Petar Lund" -> "Petar Lund"
+        if len(name.split()) > 1 and not any(name in p or p in name for p in places):
+            names.add(name)
+    return names
+
+
 # Negation and direction
 
 NEGATION = re.compile(r"\b(not|no|never|none|nor|without|cannot)\b|n't\b", re.IGNORECASE)
@@ -194,7 +255,9 @@ def direction(sentence: str) -> str | None:
 
 # Claims
 
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
+SENTENCE_END = re.compile(r"(?<=[.!?\"”])\s+(?=[\"“]?[A-Z0-9])")
+LABEL = re.compile(r"^[A-Z]{3,}( [A-Z]{3,})?:\s*")  # "LEAKED: ", "BREAKING NEWS: "
+QUOTE = re.compile(r'^["“](?P<q>.+?)[.!?]?["”][.!?]?$')
 METADATA = re.compile(
     r"^(press release|contact|posted|published|updated|source|photo|read more|share)\b",
     re.IGNORECASE,
@@ -208,11 +271,17 @@ VERB = re.compile(
 
 def split_claims(text: str) -> list[str]:
     claims = []
+    speaker = None  # the person named before a bare quote: the quote is checked as theirs
     for sentence in SENTENCE_END.split(text.strip()):
-        sentence = sentence.strip()
+        sentence = LABEL.sub("", sentence.strip())
+        quote = QUOTE.match(sentence)
+        if quote and speaker:
+            sentence = f'{speaker} said: "{quote["q"]}."'
         if METADATA.match(sentence) or sentence.endswith("?") or len(sentence.split()) < 3:
             continue  # "Press release ...", a question, "Planned maintenance."
-        claims += _split_and(sentence)
+        names = sorted(find_names(sentence), key=sentence.find)
+        speaker = speaker or (names[0] if names else None)
+        claims += [sentence] if quote else _split_and(sentence)
     return claims
 
 
@@ -250,13 +319,19 @@ class Facts:
     dates: list[DateFact]
     negated: bool
     direction: str | None
+    times: list[TimeSpan]
+    places: list[str]
+    names: set[str]
 
 
-def extract_facts(sentence: str, pack_date: date) -> Facts:
+def extract_facts(sentence: str, pack_date: date, today: date | None = None) -> Facts:
     return Facts(
         sentence=sentence,
         numbers=find_numbers(sentence),
-        dates=find_dates(sentence, pack_date),
+        dates=find_dates(sentence, pack_date, today),
+        times=find_times(sentence),
+        places=find_places(sentence),
+        names=find_names(sentence),
         negated=is_negated(sentence),
         direction=direction(sentence),
     )
