@@ -19,7 +19,10 @@ Key fact for pricing: **every check costs us money** (an AI call). So "unlimited
 | **Newsroom** | Tiered subscription (B + D) | ~€249/month, 5 seats, 3,000 checks; extra seats/checks paid |
 | **School** | Site licence (E) | ~€390/school/year, all teachers; teacher trial first |
 
-Still open: keep a **free browser add-on** for individuals (B2C entry, no revenue)?
+| **Free** | Freemium (A), B2C | €0, 10 checks/day (3 image checks) |
+| **Pro** | Freemium upgrade (A), B2C | ~€4.99/month, up to 300 checks/month, image findings, history |
+
+B2C = Free + Pro (Spotify-style freemium). B2B = Newsroom + School. API dropped for now (D21).
 
 ## The options
 

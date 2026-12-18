@@ -24,26 +24,27 @@ A newsroom can explain every result it publishes.
 |---|---|---|---|
 | **Newsrooms** (main market) | Dozens of tips a day; a shared fake costs credibility | Editor-in-chief / digital editor | Fewer corrections, faster tip handling, an audit trail for every verdict |
 | **Schools** | Pupils bring viral claims to class; teachers have no tool to check them | School head / district IT | A media-literacy tool for class: shows *how* to check, not only the answer |
-| **Platforms & community moderators** | They have to decide on a post quickly and be able to defend the decision | Trust & safety lead | An API with cited evidence and a human-review flag |
-| Everyday users | "Is this real?" before sharing | — (free) | Free browser add-on: brings in users and gets the brand known |
+| **Community moderators** | They have to decide on a post quickly and be able to defend the decision | Themselves (Pro) | Cited evidence and a human-review flag |
+| Everyday users | "Is this real?" before sharing | Themselves (Free → Pro) | Free add-on; Pro when the daily limit isn't enough |
 
-## Pricing
-| Plan | Price | Includes |
-|---|---|---|
-| **Free** | €0 | Browser add-on, 10 checks/day, verdict + source sentence |
-| **Classroom** | €39 / teacher / year, or **€390 / school / year** (all teachers) | Unlimited checks, class history, review queue, "how we checked it" view for lessons |
-| **Newsroom** | **€249 / month**, 5 seats, 3,000 checks; +€29 per extra seat | Shared review queue, edited-image findings, audit log export, priority support |
-| **Platform API** | **€0.04 per check**, volume discounts above 100k/month | JSON verdict + cited sentences + `needs_review` flag |
+## Pricing: freemium for individuals (B2C), subscriptions for organisations (B2B)
+| Plan | Who | Price | Includes |
+|---|---|---|---|
+| **Free** | Everyday users | €0 | Browser add-on, 10 checks/day (3 of them image checks), verdict + source sentence |
+| **Pro** | Freelance journalists, teachers, moderators | **€4.99 / month** | Up to 300 checks/month, edited-image findings, check history |
+| **Newsroom** | Newsrooms | **€249 / month**: 5 seats, 3,000 checks; extra seats/checks paid | Shared review queue, edited-image findings, audit log export |
+| **School** | Schools | **€390 / school / year**, all teachers; free teacher trial first | Class history, review queue, "how we checked it" view for lessons |
 
-How we charge: newsrooms and platforms pay monthly (card or invoice); schools pay once a year, timed to their budget cycle.
-These prices are **our starting assumptions**, set below the cost of one hour of an editor's time per month. We will test them with pilot customers.
+How we charge: Pro and Newsroom monthly by card; schools once a year by invoice, timed to their budget cycle.
+Free works like the Spotify model: anyone can use it, and the daily limit makes Pro worth paying for.
+These prices are **our starting assumptions**. We will test them with pilot customers.
 Cost per check (AI + hosting) will be measured from the `ai_calls` table during testing: **€__ per check (to fill in)**.
 
 ## Go-to-market
 1. **Free add-on** to get users and show that the product works.
 2. **3 paid newsroom pilots** (1 month free, then the Newsroom plan): local newsrooms that already run a tip line.
 3. **Schools through teachers:** a free teacher trial, then sell the school plan to the head.
-4. **API** for moderation teams once the source library is bigger than the pilot set.
+4. **Free → Pro:** the daily limit and image checks bring heavy users to Pro.
 
 ## Competition and edge
 Manual fact-checking desks are accurate but slow and expensive. General AI chatbots are fast but can invent sources.
@@ -54,6 +55,6 @@ Manual fact-checking desks are accurate but slow and expensive. General AI chatb
 |---|---|
 | The source library is too small, so many checks end in "no evidence" | "No evidence" still helps (don't share yet); partners add sources (newsroom archives, public bodies) |
 | A wrong verdict damages trust | Code-enforced rules, human review for anything unclear, every result explainable |
-| AI costs grow with usage | Price per check on the API; a cache for repeated claims (the same tip often arrives many times) |
+| Free users cost AI money | Daily limit on Free; a cache for repeated claims (the same viral claim is checked many times) |
 
 **Team HANume:** Haris, Nadza, Anel. Burch SaaS Hackathon, December 2026.
