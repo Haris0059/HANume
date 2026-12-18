@@ -13,6 +13,14 @@ and record the decision in `team-log.md`.
 
 Key fact for pricing: **every check costs us money** (an AI call). So "unlimited free" is dangerous, and usage must be visible in each plan.
 
+## Team decision (2026-12-18, D20)
+| Plan | Model | Price (assumption) |
+|---|---|---|
+| **Newsroom** | Tiered subscription (B + D) | ~€249/month, 5 seats, 3,000 checks; extra seats/checks paid |
+| **School** | Site licence (E) | ~€390/school/year, all teachers; teacher trial first |
+
+Still open: keep a **free browser add-on** for individuals (B2C entry, no revenue)?
+
 ## The options
 
 | # | Model | How it works | Good | Bad | Fits |

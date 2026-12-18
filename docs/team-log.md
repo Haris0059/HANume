@@ -26,6 +26,7 @@ Add a row whenever you decide something. Newest at the bottom.
 | D17 | 2026-12-18 | Separate AI use log (`docs/ai-log.md`), filled by the `ai-log` skill + a `CLAUDE.md` rule | The card requires logging every AI use; logging automatically means nothing is forgotten under time pressure | Haris |
 | D18 | 2026-12-18 | Pricing: Free add-on; Classroom €39/teacher or €390/school/yr; Newsroom €249/mo (5 seats, 3,000 checks); API €0.04/check | Newsrooms are the main buyer (they own the tip line and pay for mistakes); free add-on brings users; prices are starting assumptions to test with pilots | Nadza (pending team) |
 | D19 | 2026-12-18 | Pitch demo = FC-302 edited screenshot + one "no evidence" claim | FC-302 shows all three strengths at once (exact quote, number mismatch, edited image); "no evidence" proves we don't guess | Nadza (pending team) |
+| D20 | 2026-12-18 | Paid plans: **Newsroom** tiered subscription (~€249/month, 5 seats, 3,000 checks; extra seats/checks paid) + **School** site licence (~€390/school/year, all teachers, teacher trial first). Replaces the pricing in D18; API plan dropped for now | Both customers are organisations that pay the way they already buy: newsrooms monthly, schools yearly. Two plans are easy to explain in a 4-minute pitch. Free add-on for individuals still open | Team |
 
 ## AI tool use
 
