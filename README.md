@@ -1,6 +1,6 @@
 # HANume
 
-Burch SaaS Hackathon, Card 1: **FactCheck**. Checks claims, quotes and screenshots before people share them. Team: Haris, Nadza, Anel.
+Burch SaaS Hackathon, Card 1: **FactCheck**. Checks claims, quotes and screenshots before people share them. Team: Haris, Anel, Nadža.
 
 Start with [`docs/architecture.md`](docs/architecture.md), then [`docs/team-log.md`](docs/team-log.md) and [`docs/test-plan.md`](docs/test-plan.md).
 
