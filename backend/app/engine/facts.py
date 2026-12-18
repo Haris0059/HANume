@@ -104,12 +104,12 @@ _FULL = MONTHS.split("|")[:12]
 _MONTH_NO = {name: i for i, full in enumerate(_FULL, 1) for name in (full, full[:3])} | {"sept": 9}
 _M = MONTHS
 DATE_PATTERN = re.compile(
-    rf"(?P<end>the end of )?(?:"
-    rf"(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<m1>{_M})\b(?:,?\s+(?P<y1>\d{{4}}))?"
-    rf"|(?P<m2>{_M})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(?P<y2>\d{{4}}))?"
-    rf"|(?P<m3>{_M})\b(?:\s+(?P<y3>\d{{4}}))?"
-    r"|(?P<a>\d{1,2})/(?P<b>\d{1,2})(?:/(?P<y4>\d{2,4}))?"
-    r"|(?P<rel>this year|last year|next year|a year ago|a year earlier)"
+    rf"(?P<end>\bthe end of )?(?:"
+    rf"\b(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<m1>{_M})\b(?:,?\s+(?P<y1>\d{{4}}))?"
+    rf"|\b(?P<m2>{_M})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(?P<y2>\d{{4}}))?"
+    rf"|\b(?P<m3>{_M})\b(?:\s+(?P<y3>\d{{4}}))?"
+    r"|\b(?P<a>\d{1,2})/(?P<b>\d{1,2})(?:/(?P<y4>\d{2,4}))?"
+    r"|\b(?P<rel>this year|last year|next year|a year ago|a year earlier)"
     r"|\b(?P<y5>(19|20)\d{2})\b)",
     re.IGNORECASE,
 )
@@ -122,7 +122,10 @@ def find_dates(sentence: str, pack_date: date) -> list[DateFact]:
     for m in DATE_PATTERN.finditer(text):
         if m["m3"] and m["m3"] == "may":  # lowercase "may" is a verb, "May" the month
             continue
-        start, end, ambiguous = _resolve(m, pack_date)
+        try:
+            start, end, ambiguous = _resolve(m, pack_date)
+        except ValueError:  # "30 February", "31/04": not a real date, so a person decides
+            start, end, ambiguous = None, None, True
         before = RELATION.search(text[: m.start()])
         word = before[1].lower() if before else ""
         relation = "from" if word in ("from", "since", "starting") else "until" if word else "at"

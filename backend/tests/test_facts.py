@@ -106,6 +106,16 @@ def test_dates(sentence, expected):
     assert dates(sentence) == expected
 
 
+@pytest.mark.parametrize("sentence", ["Omar 5 votes for it.", "Room 112/03 is open."])
+def test_dates_need_a_word_boundary(sentence):
+    assert dates(sentence) == []
+
+
+@pytest.mark.parametrize("sentence", ["It passed on 30 February 2027.", "Opens 31/04."])
+def test_impossible_dates_are_ambiguous_not_a_crash(sentence):
+    assert dates(sentence) == [("at", "None", "None", True)]
+
+
 def test_months_after_the_pack_month_are_this_year():
     assert dates("The festival is in December.")[0][1] == "2026-12-01"
 
