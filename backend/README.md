@@ -1,17 +1,38 @@
 # Backend
 
-**Owner:** Haris. Plan: `docs/backend-plan.md`
+**Owner:** Haris. Plan: [`docs/backend-plan.md`](../docs/backend-plan.md). API contract: [`docs/architecture.md`](../docs/architecture.md) section 6.
 
-Stack: Python + FastAPI + Claude API. See `docs/architecture.md` (pipeline, data model, API).
+Python 3.12 · FastAPI 0.168 · psycopg 3 (plain SQL, no ORM) · Tesseract OCR · Claude API. Dependencies are managed with [uv](https://docs.astral.sh/uv/).
 
-The database runs in Docker from the repo root (`docker compose up -d`).
-Connect with `DATABASE_URL` from `.env`:
+## Layout
 
 ```
-postgresql://hanume:hanume@localhost:5432/hanume
+app/
+  main.py          app, CORS, routers
+  config.py        settings from .env
+  db.py            Postgres pool
+  deps.py          current user, roles, plan limit
+  core/            security (bcrypt, JWT), errors
+  routers/         HTTP endpoints: thin, no SQL, no checking logic
+  schemas/         Pydantic request/response models = the contract with the frontend
+  repositories/    ALL SQL, one file per table group
+  pipeline/        the checking engine, pure logic, no HTTP:
+                   ocr → layout → claims → normalize → retrieve → compare → ai_stance → guards → verdict
+                   + image_diff
+tests/             unit tests (normalize, compare) + all 18 sample-pack tips
+scripts/run_pack.py  prints the results table for docs/test-plan.md
+storage/           uploaded images and overlays (gitignored)
 ```
 
-Once chosen, document here:
-- How to install & run
-- Which URL/port the API runs on
-- Migration / seed commands
+Who calls whom: `routers → pipeline / repositories → db`. The pipeline never imports FastAPI, so it can be tested on its own.
+
+## Run (once the code exists)
+
+```bash
+cd backend
+uv sync                               # creates .venv and installs everything
+uv run fastapi dev app/main.py        # http://localhost:8000, API docs at /docs
+uv run pytest
+```
+
+OCR needs Tesseract on the machine: `sudo apt install tesseract-ocr` (a Dockerfile will add it later).

@@ -1,0 +1,25 @@
+[project]
+name = "factcheck-backend"
+version = "0.1.0"
+description = "FactCheck API: checks claims and screenshots against published sources"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.168,<0.169",  # includes uvicorn, python-multipart (file uploads), httpx
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",        # settings from .env
+    "psycopg[binary,pool]>=3.3,<4",      # Postgres driver + connection pool
+    "pyjwt>=2.15,<3",                    # login tokens
+    "bcrypt>=5.1,<6",                    # password hashes (compatible with the pgcrypto demo hashes)
+    "pillow>=13,<14",                    # image diff
+    "pytesseract>=0.3.13,<0.4",          # OCR (needs the tesseract-ocr system package)
+    "anthropic>=2.22,<3",                # the one AI feature
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

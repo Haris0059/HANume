@@ -27,3 +27,7 @@ venv/
 
 # Unzipped sample pack (the zip is the committed copy)
 data/sample-pack/
+
+# Backend uploads / overlays
+backend/storage/*
+!backend/storage/.gitkeep
