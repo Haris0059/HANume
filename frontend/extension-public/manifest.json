@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "FactCheck",
   "version": "0.1.0",
-  "description": "Check a claim, quote or screenshot against published sources before you share it.",
+  "description": "Before you share it, see the sentence it came from, or learn that there isn't one. Checks claims, quotes and screenshots against published sources.",
   "permissions": ["contextMenus", "sidePanel", "storage"],
   "host_permissions": ["http://localhost:8000/*"],
   "background": { "service_worker": "background.js", "type": "module" },

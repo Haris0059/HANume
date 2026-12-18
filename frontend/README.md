@@ -58,11 +58,11 @@ the check against the Free plan limit for that guest ID. History, review and pla
 
 | Method | Path | Body / result |
 |---|---|---|
-| — | `User` objects (`/auth/login`, `/auth/register`, `/auth/me`) | also `plan` (`free`/`pro`/`newsroom`), `checks_used` (this month), `checks_limit` (null = unlimited) |
+| — | `User` objects (`/auth/login`, `/auth/register`, `/auth/me`) | also `plan` (`free`/`pro`/`newsroom`/`enterprise`/`school`; `school` is shown as Education), `period` (`day` for Free, `month` otherwise), `checks_used` (in that period), `checks_limit` (null = no limit), `image_checks_used`/`image_checks_limit` (Free: 3 a day) |
 | POST | `/api/checks` | multipart: `text`, `image` (file), `image_url`, `page_url`. Auth: Bearer token **or** `X-Guest-Id`. **402** with `{detail}` when the monthly limit is used up |
-| GET | `/api/usage` | Bearer token or `X-Guest-Id` → `{plan, checks_used, checks_limit}` (guests: always `free`) |
-| GET | `/api/plans` | list of `{id, name, price_eur_month, checks_limit, for_who, features[]}` (optional: the UI falls back to `src/shared/plans.ts`) |
-| POST | `/api/billing/plan` | `{plan}` → updated `User`. No real payment in the hackathon |
+| GET | `/api/usage` | Bearer token or `X-Guest-Id` → `{plan, period, checks_used, checks_limit, image_checks_used, image_checks_limit}` (guests: always `free`) |
+| GET | `/api/plans` | list of `{id, name, price_eur, billing_period, checks_limit, image_checks_limit, limit_period, reviewer_seats, has_review_queue, for_who, features[]}`. The UI takes prices and limits from here and the wording from `src/shared/plans.ts` (business plan); plans missing here are still shown |
+| POST | `/api/billing/plan` | `{plan}` → updated `User`. Only Free, Pro and Newsroom; Enterprise and Education are sold by invoice, so the page shows a note instead. No real payment in the hackathon |
 | GET | `/api/checks/{id}` | also `created_at`, `input_text`, `image_url`, `review` (`{decision, note, reviewer_email, created_at}` or null) |
 | POST | `/api/checks/{id}/review` | `{decision: "confirm" \| "change_verdict" \| "send_to_reporter", note}` |
 

@@ -3,7 +3,7 @@ import { api } from '../../shared/api'
 import { emitChecksChanged } from '../../shared/events'
 import { useAuth } from '../../shared/auth'
 import { ResultCard } from '../../shared/components/ResultCard'
-import { Button, Card, ErrorText, PageTitle, Spinner } from '../../shared/components/ui'
+import { Button, ErrorText, PageTitle, Spinner } from '../../shared/components/ui'
 import type { CheckResult, ReviewDecision } from '../../shared/types'
 import { go } from '../router'
 import { CheckList } from './CheckList'
@@ -27,14 +27,14 @@ export function ReviewQueuePage({ selectedId }: { selectedId?: number }) {
   if (user?.role !== 'reviewer')
     return (
       <p className="text-sm text-slate-600">
-        The review queue is for reviewers on the Newsroom plan. <a href="#/pricing" className="text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline">See plans</a>
+        The review queue is for reviewers on the Newsroom, Enterprise and Education plans. <a href="#/pricing" className="text-indigo-600 underline-offset-4 decoration-indigo-300 transition-colors duration-200 hover:text-indigo-500 hover:underline">See plans</a>
       </p>
     )
 
   const selected = queue?.find((c) => c.id === selectedId)
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[5fr_6fr]">
-      <div>
+    <div className="grid items-start gap-10 lg:grid-cols-[5fr_6fr] lg:gap-0">
+      <div className="lg:pr-10">
         <PageTitle sub="Checks the system could not settle alone. A person decides.">Review queue</PageTitle>
         <ErrorText>{error}</ErrorText>
         {!queue ? (
@@ -47,8 +47,8 @@ export function ReviewQueuePage({ selectedId }: { selectedId?: number }) {
       </div>
       <div>
         {selected ? (
-          <Card className="space-y-4 p-6">
-            {selected.input_text && <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm">“{selected.input_text}”</p>}
+          <div className="space-y-5 border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            {selected.input_text && <p className="font-serif text-lg text-slate-900">“{selected.input_text}”</p>}
             <ResultCard result={selected} />
             <ReviewForm
               check={selected}
@@ -57,7 +57,7 @@ export function ReviewQueuePage({ selectedId }: { selectedId?: number }) {
                 load()
               }}
             />
-          </Card>
+          </div>
         ) : (
           queue && queue.length > 0 && <p className="pt-10 text-sm text-slate-500">Pick a check on the left.</p>
         )}
@@ -95,7 +95,7 @@ function ReviewForm({ check, onDone }: { check: CheckResult; onDone: () => void 
       {DECISIONS.map((d) => (
         <label
           key={d.id}
-          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-all duration-200 ${decision === d.id ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
+          className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm transition-all duration-200 ${decision === d.id ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
         >
           <input type="radio" name="decision" className="accent-indigo-600" checked={decision === d.id} onChange={() => setDecision(d.id)} />
           {d.label}

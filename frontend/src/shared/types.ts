@@ -1,7 +1,8 @@
 // Shapes of the backend API (docs/architecture.md, section 6) + the pricing fields the frontend needs.
 
 export type Role = 'user' | 'reviewer' | 'admin'
-export type PlanId = 'free' | 'pro' | 'newsroom' | 'school'
+// 'school' is shown as Education (business plan, D45); the id stays 'school' to match the backend.
+export type PlanId = 'free' | 'pro' | 'newsroom' | 'enterprise' | 'school'
 export type LimitPeriod = 'day' | 'month'
 
 /** Plan + checks used in the plan's period (Free: today, others: this month). Guests are always on Free. */
@@ -115,6 +116,15 @@ export interface Plan {
   has_review_queue: boolean
   for_who: string
   features: string[]
+  /** The fields below are frontend-only (the backend list may not have them); plans.ts fills them in by id. */
+  /** individual = Free/Pro (B2C), organisation = Newsroom/Enterprise/Education (B2B). */
+  audience?: 'individual' | 'organisation'
+  /** self = pick it here (card, monthly); invoice = set up by us, billed yearly. */
+  checkout?: 'self' | 'invoice'
+  /** "seat" when the price is per seat (Enterprise). */
+  price_unit?: 'seat'
+  /** Short line under the price, e.g. "Yearly contract, 11+ seats". */
+  price_note?: string
 }
 
 export class ApiError extends Error {
