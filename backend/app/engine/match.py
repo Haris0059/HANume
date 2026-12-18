@@ -196,10 +196,13 @@ class Finding:
 def compare(claim: str, cand: Candidate, pack_date: date) -> list[Finding]:
     """Everything the rules can say about the claim from this sentence. Empty = unknown."""
     c = extract_facts(claim, pack_date)
-    s = extract_facts(cand.sentence.text, pack_date)
+    s = extract_facts(cand.sentence.text, pack_date, cand.sentence.source.published_at)
     sid = cand.sentence.sentence_id
     if _other_period(c, s):
         return []  # "A year earlier it was 5.2 percent" says nothing about this year
+    setting = _compare_setting(c, s, sid)
+    if setting:
+        return [setting]
     on_topic = cand.own >= OWN_TOPIC
 
     found = _compare_numbers(c, s, sid, on_topic)
@@ -228,6 +231,54 @@ def compare(claim: str, cand: Candidate, pack_date: date) -> list[Finding]:
             # Nearly the same words and nothing in them disagrees: it is what the source says.
             statement = Finding("statement", "supports", f'{sid} says the same: "{_short(text)}"')
     return found + ([statement] if statement else [])
+
+
+def _compare_setting(c: Facts, s: Facts, sid: str) -> Finding | None:
+    """
+    Where someone was, and when. "Petar Lund at the Varnholt TV studio last night, 19:40" vs
+    "Petar Lund spoke on stage at a public rally in Rimstad from 19:00 to 20:30 on 17 December":
+    the same person, the same day, the same time, two places: he can't have been in both.
+    Needs all four in both sentences, so it never fires on a loose match.
+    """
+    people = c.names & s.names
+    if not (people and c.times and s.times and c.places and s.places):
+        return None
+    days = [
+        (cd, sd)
+        for cd in c.dates
+        for sd in s.dates
+        if cd.start and sd.start and cd.start == cd.end == sd.start == sd.end
+    ]
+    times = [
+        (ct, st) for ct in c.times for st in s.times if ct.start <= st.end and st.start <= ct.end
+    ]
+    if not days or not times:
+        return None
+    who = sorted(people)[0]
+    (cd, sd), (ct, st) = days[0], times[0]
+    c_place, s_place = c.places[0], s.places[0]
+    if _same_place(c.places, s.places):
+        return Finding(
+            "setting", "supports", f"{sid} also puts {who} in {s_place} on {sd.text}, {st.text}"
+        )
+    return Finding(
+        "setting",
+        "contradicts",
+        f'Claim puts {who} at "{c_place}" {_day(cd)} at {ct.text}; {sid} says {who} was in '
+        f'"{s_place}" {_day(sd)}, {st.text}: one person, one time, two places',
+    )
+
+
+def _day(d) -> str:
+    """ "last night (17 December 2026)", "on 17 December 2026" """
+    full = f"{d.start.day} {d.start:%B %Y}"
+    return f"on {d.text}" if d.text == full else f"{d.text} ({full})"
+
+
+def _same_place(a: list[str], b: list[str]) -> bool:
+    wa = {w.lower() for p in a for w in p.split()}
+    wb = {w.lower() for p in b for w in p.split()}
+    return bool(wa & wb)
 
 
 def _adds_nothing(c: Facts, s: Facts) -> bool:

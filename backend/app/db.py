@@ -7,7 +7,13 @@ from psycopg_pool import ConnectionPool
 from app.config import get_settings
 from app.engine.reference import Publisher, Source
 
-pool = ConnectionPool(get_settings().database_url, open=False, kwargs={"row_factory": dict_row})
+# check: a connection the DB dropped (restart, reset) is replaced instead of failing the request.
+pool = ConnectionPool(
+    get_settings().database_url,
+    open=False,
+    kwargs={"row_factory": dict_row},
+    check=ConnectionPool.check_connection,
+)
 
 
 def _all(sql: str, params: tuple = ()) -> list[dict]:
@@ -155,13 +161,15 @@ def save_check(
     check: dict, claims: list[dict], findings: list[dict], ai_calls: list[dict] = ()
 ) -> int:
     """One check with its claims, evidence, image findings and AI calls, in one transaction."""
+    check = {**check, "post": Jsonb(check["post"]) if check.get("post") else None}
     with pool.connection() as conn, conn.transaction():
         row = conn.execute(
             """INSERT INTO checks (org_id, user_id, guest_id, origin, input_text, image_path,
-                                   page_url, transcript, ocr_confidence, status, verdict,
+                                   page_url, post, transcript, ocr_confidence, status, verdict,
                                    needs_review, review_reason, finished_at)
                VALUES (%(org_id)s, %(user_id)s, %(guest_id)s, %(origin)s, %(input_text)s,
-                       %(image_path)s, %(page_url)s, %(transcript)s, %(ocr_confidence)s, 'done',
+                       %(image_path)s, %(page_url)s, %(post)s, %(transcript)s,
+                       %(ocr_confidence)s, 'done',
                        %(verdict)s, %(needs_review)s, %(review_reason)s, now())
                RETURNING id""",
             check,

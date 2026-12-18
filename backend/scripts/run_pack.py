@@ -22,7 +22,8 @@ sys.path.insert(0, str(BACKEND))
 from app.engine.check import check_claims, check_image, claims_to_check  # noqa: E402
 from app.engine.check import image_reasons as check_reasons  # noqa: E402
 from app.engine.match import Index  # noqa: E402
-from app.engine.reference import load_pack  # noqa: E402
+from app.engine.post import Post, post_flags  # noqa: E402
+from app.engine.reference import load_pack, load_twists  # noqa: E402
 from app.engine.verdict import overall  # noqa: E402
 
 REPO = BACKEND.parent
@@ -44,10 +45,13 @@ def expected_from_test_plan() -> dict[str, tuple[str, bool]]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", type=Path, default=REPO / "data" / "sample-pack")
+    parser.add_argument("--twists", type=Path, default=REPO / "data" / "twists")
     parser.add_argument("--ai", action="store_true", help="ask Claude about open claims")
     args = parser.parse_args()
 
     publishers, sources = load_pack(args.pack)
+    twist_publishers, twist_sources, twist_tips = load_twists(args.twists)
+    publishers, sources = publishers + twist_publishers, sources + twist_sources
     index = Index(publishers, sources)
     ask_ai = None
     if args.ai:
@@ -60,8 +64,11 @@ def main() -> int:
     ok = total = 0
     with open(args.pack / "claims.csv", encoding="utf-8") as f:
         tips = list(csv.DictReader(f))
+    tips += twist_tips
     for tip in tips:
         image_text, image_reasons, edited_found = None, [], False
+        post = Post.from_dict(tip.get("post"))
+        flags = post_flags(post)
         if tip["attachment"]:
             img = check_image(
                 args.pack / tip["attachment"], publishers, sources, args.pack, overlays / "x.png"
@@ -69,10 +76,9 @@ def main() -> int:
             image_text = img.text
             image_reasons = check_reasons(img)
             edited_found = bool(img.findings)
-        claims = check_claims(
-            claims_to_check(tip["claim_text"], image_text), index, PACK_DATE, ask_ai
-        )
-        result = overall(claims, image_reasons)
+        today = post.posted_at.date() if post and post.posted_at else PACK_DATE
+        claims = check_claims(claims_to_check(tip["claim_text"], image_text), index, today, ask_ai)
+        result = overall(claims, flags + image_reasons)
 
         got = result.verdict + (" + edited image" if edited_found else "")
         want = expected.get(tip["claim_id"])

@@ -29,6 +29,21 @@ Pack date: **18 December 2026**.
 | FC-317 | Old Market car park closes in January | — | contradicted | S-01#4 (open until end of June 2027) | Date reasoning | contradicted (S-01#4: open until end of June 2027) | ✅ |
 | FC-318 | Northgate library open Sundays from Feb | — | supported | S-09#1 | Simple match | supported (S-09#1: February 2027) | ✅ |
 
+## Twist 1 (`data/twists/team-01`, handed out during the hackathon)
+
+Eskmere Public Radio, 1 hour before polls close: a 38-second "leaked" video of mayoral candidate
+Petar Lund saying he'll sell the Water Board, posted by an account created the day before, no source.
+Inputs: the post (`post.json`), a still (`frame.png`), the radio's own report (S-11).
+
+| Tip | Claim (short) | Image | Expected | Key evidence | What it tests | Got | OK? |
+|---|---|---|---|---|---|---|---|
+| FC-319 | Lund at Varnholt TV studio 17 Dec 19:40: "I will sell the Water Board" | frame.png | contradicted (setting) + quote no evidence + needs review (new account, no source) | S-11#0 Rimstad rally 19:00–20:30; S-11#2 "cannot say how it was made" | One person can't be in two places; the quote is never confirmed; the account never counts | Setting **contradicted** by S-11#0; quote **no evidence**, S-11#2 quoted as what the radio could not check; review: account created 1 day before posting, not a source, no source given. Still read by OCR (caption matches the post), no original to compare with | ✅ |
+
+What we can tell the newsroom, all backed by a sentence: the video's setting is false (Lund was live on stage
+in Rimstad at that time, S-11#0); nobody has confirmed the quote, and the radio itself hasn't seen the file
+(S-11#2). Don't air the quote as fact. What we can't tell: whether the video is a deepfake or real footage
+from another day. A person has to look at the file.
+
 ## Our own extra tests (not in the pack)
 
 | Input | Expected | What it tests | Got | OK? |
@@ -43,15 +58,17 @@ Pack date: **18 December 2026**.
 
 Run on 2026-12-18 with the rules only (no AI step): `cd backend && uv run python scripts/run_pack.py`.
 
-- Correct verdicts: **23 / 23** (18 tips + 5 extra tests)
+- Correct verdicts: **24 / 24** (18 tips + twist FC-319 + 5 extra tests)
 - Edited images found: **1 / 2**. FC-302 by pixel diff. FC-311 is caught as **contradicted** by its text
   (S-01#3 says the opposite), but there is no source screenshot of a quote card to diff against.
 - False alarms: **0** (S-02.png itself, FC-307, FC-310 and JPEG re-saves give 0 image findings)
 - Invented sources or quotes: **0**. Quotes are loaded from `source_sentences` by ID; the engine and the
   AI only return IDs, and the database refuses an ID that does not exist (foreign key).
-- Out of sample: 24 more claims written after the rules (`backend/tests/data/extra_claims.csv`): 21 right,
-  3 "no evidence" (handed to a person), **0 wrong**. The 3 need two sentences at once (fewer visitors than
-  last year) or a limit word ("free for everyone", "every district"); that is what the AI step is for.
+- Out of sample: 24 more claims written after the rules (`backend/tests/data/extra_claims.csv`): 20 right,
+  4 "no evidence" (handed to a person), **0 wrong**. The 4 need two sentences at once (fewer visitors than
+  last year), a limit word ("free for everyone", "every district"), or words only on the page around the
+  sentence (pharmacy stock); that is what the AI step is for. (An earlier version of this line said 21:
+  that count was from before the "every district" fix, which turned the pharmacy claim into no evidence.)
 - What went wrong and why: the first versions let a matching date outvote a wrong number (FC-302), ranked
   the anonymous S-08 first (FC-305), and read "from March" as agreeing with "from February". Fixed by
   deciding each fact (number, date, statement) on its own and by the rules in `engine/match.py`.
