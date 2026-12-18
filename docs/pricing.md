@@ -13,16 +13,19 @@ and record the decision in `team-log.md`.
 
 Key fact for pricing: **every check costs us money** (an AI call). So "unlimited free" is dangerous, and usage must be visible in each plan.
 
-## Team decision (2026-12-18, D20)
-| Plan | Model | Price (assumption) |
-|---|---|---|
-| **Newsroom** | Tiered subscription (B + D) | ~€249/month, 5 seats, 3,000 checks; extra seats/checks paid |
-| **School** | Site licence (E) | ~€390/school/year, all teachers; teacher trial first |
+## Current pricing (2026-12-18, D20 → D21 → D22)
+| Plan | Type | Model | Price (assumption) |
+|---|---|---|---|
+| **Free** | B2C | Freemium (A) | €0, 10 checks/day (3 image checks) |
+| **Pro** | B2C | Freemium upgrade (A) | €4.99/month, up to 300 checks/month, image findings, history |
+| **Newsroom** | B2B | Subscription (B + D) | €249/month, up to 10 seats |
+| **Enterprise** | B2B | Per seat (B) | €29/seat/month for 11+ seats, yearly contract |
+| **Education** | B2B | Site licence (E) | €499/year per school or university faculty; free teacher trial |
 
-| **Free** | Freemium (A), B2C | €0, 10 checks/day (3 image checks) |
-| **Pro** | Freemium upgrade (A), B2C | ~€4.99/month, up to 300 checks/month, image findings, history |
-
-B2C = Free + Pro (Spotify-style freemium). B2B = Newsroom + School. API dropped for now (D21).
+**Why these numbers**
+- Newsroom at 10 seats = €24.90 per seat. Enterprise at €29/seat is a bit more per seat because it adds single sign-on, an own source library and priority support. An 11-person team pays €319/month, so there is no price drop when a newsroom grows.
+- Education is **yearly only**: schools and universities buy per academic year, by invoice, with one approval. A €150/month option would cost €1,800 a year, over 3× the yearly price, so it makes no sense next to €499/year.
+- Universities pay **per faculty**, so a big university pays more than a small school without a separate price list.
 
 ## The options
 

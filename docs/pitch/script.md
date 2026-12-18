@@ -9,7 +9,7 @@ Speaker: Nadza. Demo driver: Haris or Anel. Times are cumulative.
 | 1:00–1:15 | **Pitch line** | "FactCheck: before you share it, see the sentence it came from, or learn that there isn't one." |
 | 1:15–2:30 | **Live demo** | 1. Right-click the FC-302 screenshot ("Bus fares up 40%") → side panel. 2. Show: **contradicted**, quote *"This is a rise of 4 percent."* from Varnholt Transit Authority. 3. Show the red boxes: the screenshot differs from the published page at "40%" and "2.80". 4. Type "Varnholt will host the 2030 Olympics" → **no evidence**, sent to review. |
 | 2:30–3:00 | **Why trust it** | "Our AI is not allowed to write quotes. It points to a sentence ID; the quote comes from our database. The verdict is computed by code. Anything unclear goes to a person. Every AI call is logged, so we can explain every result." |
-| 3:00–3:30 | **Business** | Free add-on for everyone, Pro €4.99/month when you need more. Newsroom €249/month. Schools €390/year. First step: 3 newsroom pilots. |
+| 3:00–3:30 | **Business** | Free add-on for everyone, Pro €4.99/month when you need more. Newsrooms €249/month up to 10 people, then €29 per seat. Schools and universities €499/year. First step: 3 newsroom pilots. |
 | 3:30–3:50 | **Testing** | "We ran all 18 sample tips: __/18 correct, __/2 edited images found, **0 invented sources**." *(fill in from test-plan.md, numbers only from real results)* |
 | 3:50–4:00 | **Close** | "FactCheck doesn't guess. It shows the sentence, or says there isn't one. Team HANume, thank you." |
 
