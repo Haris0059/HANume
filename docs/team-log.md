@@ -31,6 +31,9 @@ Add a row whenever you decide something. Newest at the bottom.
 | D22 | 2026-12-18 | Business rules enforced in the DB as well as in code: evidence must reference a real sentence (FK), a finished check must have a verdict, needs_review must have a reason, anonymous publishers have `counts_as_evidence = false` | A bug in the code can't store an invented source or an unexplained review | Haris |
 | D23 | 2026-12-18 | Retrieval returns **sources**, then all their sentences are compared, not only the top sentence | Baseline test: search alone found the right sentence first for 12 of 17 text tips; FC-302 and FC-304 miss the sentence but find the right source (S-02, S-03) | Haris |
 | D24 | 2026-12-18 | Ruff (lint + format) runs on every commit through pre-commit | Same style for everyone without discussing it; catches real bugs (unused / undefined names) before they reach the branch | Haris |
+| D25 | 2026-12-18 | Images are read with **Tesseract OCR** + our own parsing, not Claude vision (replaces the image part of D8; Claude stays only for the stance fallback) | Tested on all 5 sample images: every claim line read correctly, mean confidence 90–95. Our own code can explain every result, and the AI stays limited to the one place code can't decide | Haris |
+| D26 | 2026-12-18 | Pixel diff only between images of exactly the same size; no resizing | Resizing blurs pixels and creates false alarms; FC-302 and S-02 are both 900×900 | Haris |
+| D27 | 2026-12-18 | CORS: exact web-app origin + `allow_origin_regex` for `chrome-extension://<id>` | A wildcard inside `allow_origins` is matched literally; tested: the extension got 400 with it, 200 with the regex | Haris |
 
 ## AI tool use
 
