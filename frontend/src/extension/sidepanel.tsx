@@ -6,7 +6,7 @@ import { CheckForm, type Checked, type Prefill } from '../shared/components/Chec
 import { LoginForm } from '../shared/components/LoginForm'
 import { CheckedResults } from '../shared/components/CheckedResults'
 import { UsageMeter } from '../shared/components/UsageMeter'
-import { Button, DemoBanner, Icon, IconButton, Logo, Spinner } from '../shared/components/ui'
+import { Button, DemoBanner, Icon, IconButton, Logo, PRESS, Spinner } from '../shared/components/ui'
 import type { PendingCheck } from './background'
 
 const WEB_APP_URL = (import.meta.env.VITE_WEB_URL ?? 'http://localhost:5173').replace(/\/$/, '')
@@ -102,7 +102,7 @@ function Panel() {
           <div className="space-y-5 p-4 motion-safe:animate-fade-in-up">
             <button
               onClick={() => setShowLogin(false)}
-              className="group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-all duration-200 hover:bg-slate-50 hover:text-slate-900 hover:ring-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className={`group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 ${PRESS} hover:bg-slate-50 hover:text-slate-900 hover:ring-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-200 group-hover:bg-indigo-600 group-hover:text-white motion-safe:group-hover:-translate-x-0.5">
                 <Icon name="back" className="h-4 w-4" />

@@ -16,12 +16,12 @@ export function CheckList({ checks, hrefFor, selectedId, compact = false }: { ch
           <li key={c.id}>
             <a
               href={hrefFor(c)}
-              className={`group -mx-3 flex items-center gap-4 rounded-md px-3 transition-colors duration-200 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none ${compact ? 'py-3.5' : 'py-4'} ${
+              className={`group -mx-3 flex items-center gap-4 rounded-lg px-3 transition duration-200 active:duration-100 motion-safe:active:scale-[0.99] hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none ${compact ? 'py-3.5' : 'py-4'} ${
                 selectedId === c.id ? 'bg-indigo-50 hover:bg-indigo-50' : ''
               }`}
             >
               <VerdictIcon verdict={c.verdict} />
-              {c.image_url && <img src={c.image_url} alt="" className="h-12 w-12 flex-none rounded border border-slate-200 object-cover" />}
+              {c.image_url && <img src={c.image_url} alt="" className="h-12 w-12 flex-none rounded-lg border border-slate-200 object-cover" />}
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 font-medium text-slate-900">{title}</p>
                 {!compact && quote && (

@@ -3,7 +3,7 @@ import { api } from '../api'
 import { emitChecksChanged } from '../events'
 import { useAuth } from '../auth'
 import { ApiError, type CheckInput, type CheckResult } from '../types'
-import { Button, ErrorText, Icon, Spinner } from './ui'
+import { Button, ErrorText, Icon, PRESS, PRESS_ENABLED, Spinner } from './ui'
 
 export interface Prefill {
   text?: string
@@ -205,7 +205,7 @@ export function CheckForm({
           <ul className="flex flex-wrap gap-2 px-3 pb-3" aria-label="Images to check">
             {images.map((a, i) => (
               <li key={a.id} className="group relative motion-safe:animate-fade-in-up" title={a.name}>
-                <img src={a.preview} alt={`Image ${i + 1}: ${a.name}`} className={`${thumb} rounded-md border border-slate-200 object-cover`} />
+                <img src={a.preview} alt={`Image ${i + 1}: ${a.name}`} className={`${thumb} rounded-lg border border-slate-200 object-cover`} />
                 {images.length > 1 && (
                   <span className="absolute bottom-1 left-1 rounded bg-slate-900/75 px-1 text-[0.65rem] font-semibold text-white">{i + 1}</span>
                 )}
@@ -213,7 +213,7 @@ export function CheckForm({
                   type="button"
                   onClick={() => removeImage(a.id)}
                   aria-label={`Remove ${a.name}`}
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-[0.65rem] text-white shadow transition-all duration-200 hover:bg-red-600 motion-safe:hover:scale-110"
+                  className={`absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-[0.65rem] text-white shadow hover:bg-red-600 ${PRESS}`}
                 >
                   ✕
                 </button>
@@ -225,7 +225,7 @@ export function CheckForm({
                   type="button"
                   onClick={() => fileInput.current?.click()}
                   aria-label="Add another image"
-                  className={`${thumb} flex items-center justify-center rounded-md border border-dashed border-slate-300 text-2xl text-slate-400 transition-all duration-200 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-600`}
+                  className={`${thumb} flex items-center justify-center rounded-lg border border-dashed border-slate-300 text-2xl text-slate-400 ${PRESS} hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-600`}
                 >
                   +
                 </button>
@@ -239,7 +239,7 @@ export function CheckForm({
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={full}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent motion-safe:enabled:active:scale-95"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 ${PRESS_ENABLED} hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent`}
           >
             <Icon name="image" className="h-4 w-4" />
             {images.length ? `Images ${images.length}/${MAX_IMAGES}` : 'Add images'}
@@ -254,7 +254,7 @@ export function CheckForm({
         </div>
 
         {dragging && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-indigo-500 bg-indigo-50/95 text-indigo-700">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-indigo-500 bg-indigo-50/95 motion-safe:animate-fade-in-up text-indigo-700">
             <Icon name="image" className="h-8 w-8" />
             <p className="font-medium">{full ? `You already have ${MAX_IMAGES} images` : 'Drop screenshots to check them'}</p>
           </div>
@@ -278,10 +278,9 @@ export function CheckForm({
           )}
         </ErrorText>
       )}
-      <Button type="submit" size={large ? 'lg' : 'md'} disabled={busy || count === 0} className="relative w-full overflow-hidden">
+      <Button type="submit" size={large ? 'lg' : 'md'} disabled={busy || count === 0} className="w-full">
         {busy ? (
           <>
-            <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent motion-safe:animate-shimmer" />
             <Spinner /> <BusyText />
           </>
         ) : (
