@@ -11,7 +11,7 @@ const FILTERS: Filter[] = ['all', 'supported', 'contradicted', 'mixed', 'no_evid
 
 function Stat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+    <div className="px-6 py-4 first:pl-0">
       <p className="text-sm text-slate-500">{label}</p>
       <p className={`mt-1 text-3xl font-bold tabular-nums ${tone}`}>{value}</p>
     </div>
@@ -51,7 +51,7 @@ export function HistoryPage() {
       {!checks ? (
         !error && <Spinner />
       ) : checks.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-slate-300 px-6 py-16 text-center">
+        <div className="border-y border-slate-200 px-6 py-16 text-center">
           <p className="text-lg font-semibold text-slate-900">No checks yet</p>
           <p className="mt-1 text-slate-600">Your checks show up here, with their verdict and sources.</p>
           <ButtonLink href="#/check" className="mt-5">
@@ -60,7 +60,7 @@ export function HistoryPage() {
         </div>
       ) : (
         <>
-          <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mb-8 grid grid-cols-2 divide-x divide-slate-200 border-y border-slate-200 lg:grid-cols-4">
             <Stat label="Checks" value={checks.length} tone="text-slate-900" />
             <Stat label="Supported" value={count('supported')} tone="text-emerald-600" />
             <Stat label="Contradicted" value={count('contradicted')} tone="text-red-600" />
@@ -74,7 +74,7 @@ export function HistoryPage() {
                   key={f}
                   onClick={() => setFilter(f)}
                   className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
-                    filter === f ? 'bg-slate-900 text-white shadow' : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:text-slate-900'
+                    filter === f ? 'bg-slate-900 text-white' : 'text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
                   {f === 'all' ? 'All' : f === 'review' ? 'Waiting for review' : verdictLabel(f)}
@@ -91,7 +91,7 @@ export function HistoryPage() {
           </div>
 
           {shown.length === 0 ? (
-            <p className="rounded-xl bg-white px-5 py-8 text-center text-slate-500 ring-1 ring-slate-200">No checks match.</p>
+            <p className="border-y border-slate-200 py-8 text-center text-slate-500">No checks match.</p>
           ) : (
             <CheckList checks={shown} hrefFor={(c) => `#/checks/${c.id}`} />
           )}
