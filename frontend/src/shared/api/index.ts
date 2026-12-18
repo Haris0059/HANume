@@ -2,7 +2,7 @@
 // VITE_API_URL set   → real FastAPI backend (docs/architecture.md, section 6)
 // VITE_API_URL empty → fake API that answers from data/sample-pack/ (until the backend is ready)
 import type { AuthResponse, CheckInput, CheckResult, Plan, PlanId, ReviewDecision, Usage, User } from '../types'
-import { getItem, removeItem, setItem } from '../storage'
+import { getItem, hasChromeStorage, setItem, setItems } from '../storage'
 
 export interface Api {
   register(email: string, password: string): Promise<AuthResponse>
@@ -44,9 +44,37 @@ export async function getGuestId(): Promise<string> {
   return id
 }
 
+// The web app and the extension share one login: src/extension/bridge.ts copies these two keys between
+// the web page's localStorage and chrome.storage.local, and the side that changed last (fc_token_at) wins.
+// Logging out stores null with a new time, so a logout is copied too.
 const TOKEN_KEY = 'fc_token'
+const TOKEN_AT_KEY = 'fc_token_at'
+
+async function saveToken(token: string | null) {
+  await setItems({ [TOKEN_KEY]: token, [TOKEN_AT_KEY]: Date.now() })
+  if (!hasChromeStorage) window.dispatchEvent(new Event('fc-auth-changed')) // tells the bridge
+}
+
 export const tokenStore = {
   get: () => getItem<string>(TOKEN_KEY),
-  set: (t: string) => setItem(TOKEN_KEY, t),
-  clear: () => removeItem(TOKEN_KEY),
+  set: (t: string) => saveToken(t),
+  clear: () => saveToken(null),
+}
+
+/** Calls `cb` when the login changed elsewhere: the other side (via the bridge) or another tab. */
+export function onTokenChange(cb: () => void): () => void {
+  if (hasChromeStorage) {
+    const onChange = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && TOKEN_AT_KEY in changes) cb()
+    }
+    chrome.storage.onChanged.addListener(onChange)
+    return () => chrome.storage.onChanged.removeListener(onChange)
+  }
+  const onStorage = (e: StorageEvent) => e.key === TOKEN_AT_KEY && cb()
+  window.addEventListener('fc-auth-synced', cb)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener('fc-auth-synced', cb)
+    window.removeEventListener('storage', onStorage)
+  }
 }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, tokenStore } from './api'
+import { api, onTokenChange, tokenStore } from './api'
 import { ApiError, type Usage, type User } from './types'
 
 interface AuthState {
@@ -50,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refresh()
+    return onTokenChange(() => void refresh()) // logged in or out on the other side
   }, [refresh])
 
   const logout = useCallback(async () => {
