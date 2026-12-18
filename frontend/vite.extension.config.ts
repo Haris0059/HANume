@@ -13,10 +13,11 @@ export default defineConfig({
       input: {
         sidepanel: resolve(__dirname, 'sidepanel.html'),
         background: resolve(__dirname, 'src/extension/background.ts'),
+        bridge: resolve(__dirname, 'src/extension/bridge.ts'),
       },
       output: {
-        // The manifest points at a fixed file name for the service worker.
-        entryFileNames: (chunk) => (chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js'),
+        // The manifest points at fixed file names for the service worker and the content script.
+        entryFileNames: (chunk) => (['background', 'bridge'].includes(chunk.name) ? `${chunk.name}.js` : 'assets/[name]-[hash].js'),
       },
     },
   },
