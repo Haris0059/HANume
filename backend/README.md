@@ -8,23 +8,26 @@ Python 3.12 · FastAPI 0.168 · psycopg 3 (plain SQL, no ORM) · Tesseract OCR �
 
 ```
 app/
-  main.py          app, CORS, routers
-  config.py        settings from .env
-  db.py            Postgres pool
-  deps.py          current user, roles, plan limit
-  core/            security (bcrypt, JWT), errors
-  routers/         HTTP endpoints: thin, no SQL, no checking logic
-  schemas/         Pydantic request/response models = the contract with the frontend
-  repositories/    ALL SQL, one file per table group
-  pipeline/        the checking engine, pure logic, no HTTP:
-                   ocr → layout → claims → normalize → retrieve → compare → ai_stance → guards → verdict
-                   + image_diff
-tests/             unit tests (normalize, compare) + all 18 sample-pack tips
-scripts/run_pack.py  prints the results table for docs/test-plan.md
-storage/           uploaded images and overlays (gitignored)
+  main.py      starts the app (CORS, router, DB pool)
+  config.py    settings from .env
+  api.py       every endpoint, in one file
+  models.py    JSON in/out = the contract with the frontend
+  db.py        every SQL query, in one file
+  auth.py      passwords, login tokens, roles, plan limit
+  engine/      the checking engine. Start at check.py:
+    check.py       one check, step by step (calls the rest)
+    ocr.py         image -> words -> structure
+    facts.py       text -> claims -> numbers, dates, negation
+    match.py       claim -> source sentences -> supports / contradicts + reason
+    ai.py          the one AI feature (fallback only)
+    verdict.py     guards + final verdict
+    image_diff.py  edited-image check
+tests/         test_facts, test_match, test_pack (all 18 tips)
+scripts/       run_pack.py -> results for docs/test-plan.md
+storage/       uploads and overlays (gitignored)
 ```
 
-Who calls whom: `routers → pipeline / repositories → db`. The pipeline never imports FastAPI, so it can be tested on its own.
+Who calls whom: `api.py -> engine/ and db.py -> Postgres`. The engine never imports FastAPI.
 
 ## Run (once the code exists)
 

@@ -1,1 +1,3 @@
-"""Runs every sample-pack tip through the pipeline and prints a results table for docs/test-plan.md."""
+"""
+Runs every sample-pack tip and prints the results table for docs/test-plan.md.
+"""

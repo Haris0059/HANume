@@ -1,1 +1,0 @@
-"""SourceOut, SentenceOut, PublisherOut."""
