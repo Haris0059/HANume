@@ -1,6 +1,6 @@
 # Frontend
 
-**Owner:** _TBD_
+**Owner:** Anel
 
 Stack: React + Vite + TypeScript + Tailwind. See `docs/architecture.md` (sections 2 and 6 for the API).
 

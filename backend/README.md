@@ -1,6 +1,6 @@
 # Backend
 
-**Owner:** _TBD_
+**Owner:** Haris. Plan: `docs/backend-plan.md`
 
 Stack: Python + FastAPI + Claude API. See `docs/architecture.md` (pipeline, data model, API).
 

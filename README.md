@@ -20,9 +20,9 @@ docker-compose.yml   local PostgreSQL + Adminer
 
 | Area     | Owner |
 |----------|-------|
-| Frontend | TBD   |
-| Backend  | TBD   |
-| Docs     | TBD   |
+| Frontend | Anel  |
+| Backend  | Haris |
+| Docs     | Nadza |
 
 ## Getting started
 
@@ -32,6 +32,7 @@ Requirements: Git, Docker (with Docker Compose).
 git clone git@github.com:Haris0059/HANume.git
 cd HANume
 cp .env.example .env
+unzip data/sample-pack.zip -d data/   # before the first start: the DB seed reads it
 docker compose up -d
 ```
 

@@ -67,7 +67,12 @@ Claude vision with a forced tool call returns:
 `transcript` (text copied exactly), `claims[]`, `attributed_to`, `visible_url`, `publisher_shown`, `unclear`.
 Prompt rule: copy what is visible. Unreadable parts go in `unclear`, never guessed.
 
-### 4.3 Match claims to sources (AI, constrained)
+### 4.3 Match claims to sources: rules first, AI as fallback
+
+Our own engine first: Postgres full-text search finds candidate sentences, then rules compare numbers,
+dates, negation and direction words (see [`backend-plan.md`](backend-plan.md)). The AI below is only asked
+about candidates the rules can't decide.
+
 The sample pack is small (10 sources, about 30 sentences), so **all sentences go into the prompt with IDs**
 (`S-02#1`). Claude must answer with a forced tool call:
 
@@ -153,6 +158,7 @@ Result of `POST /api/checks`:
   "claims": [{
     "claim": "Bus fares go up 40% in January",
     "verdict": "contradicted",
+    "reasons": ["Claim says 40%, S-02#1 says 4 percent: numbers differ"],
     "evidence": [{
       "sentence_id": "S-02#1", "stance": "contradicts", "counted": true,
       "quote": "This is a rise of 4 percent.",
@@ -178,5 +184,4 @@ docs/       architecture.md, team-log.md, test-plan.md, business plan, pitch
 
 ## 8. Open questions
 - Sign in with Google: needed, or is email + password enough? (Currently email + password.)
-- Who owns which part (frontend / backend / docs)?
 - Does the hackathon provide Anthropic API credits?
