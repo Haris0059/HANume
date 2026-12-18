@@ -1,0 +1,38 @@
+# Local dev database. Everyone runs the same DB on their own machine.
+#   docker compose up -d      -> start
+#   docker compose down       -> stop (data kept)
+#   docker compose down -v    -> stop + wipe data (re-runs db/init scripts)
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: hanume-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hanume}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hanume}
+      POSTGRES_DB: ${POSTGRES_DB:-hanume}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hanume} -d ${POSTGRES_DB:-hanume}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Web UI to browse the DB: http://localhost:8081
+  # System: PostgreSQL, Server: db, user/pass/db from .env
+  adminer:
+    image: adminer:latest
+    container_name: hanume-adminer
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
