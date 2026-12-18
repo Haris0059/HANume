@@ -4,16 +4,21 @@ body, quote + who said it, @handle.
 
 Step 1, read_image(): every word with its box and confidence, grouped into lines.
 Step 2, clean_sentences(): drop noise lines, join lines into paragraphs, split into sentences,
-drop duplicates. Later steps (source detection, quote cards) are still to do.
+drop repeated text.
+Step 3+4, read_structure(): find where the image comes from (URL, domain, publisher name),
+take those lines out of the claims, and turn a quote card into quote + speaker.
 """
 
 import re
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 from statistics import median
 
 import pytesseract
 from PIL import Image
+
+from app.engine.reference import Publisher, Source
 
 
 @dataclass(frozen=True)
@@ -100,8 +105,7 @@ def is_noise(line: str) -> bool:
 
 def clean_sentences(result: OcrResult) -> list[str]:
     """Noise-free sentences of the image, in reading order, without repeated text."""
-    paragraphs = _drop_repeated_paragraphs(_join_into_paragraphs(result))
-    return [s for p in paragraphs for s in SENTENCE_END.split(" ".join(p))]
+    return _sentences(_paragraphs(result))
 
 
 def _join_into_paragraphs(result: OcrResult) -> list[list[str]]:
@@ -123,9 +127,8 @@ def _join_into_paragraphs(result: OcrResult) -> list[list[str]]:
         top = min(w.y for w in words)
         bottom = max(w.y + w.h for w in words)
         height = median(w.h for w in words)
-        is_url = bool(
-            URL_LINE.match(text)
-        )  # always its own line: step 3 reads it to find the source
+        # A URL is always its own paragraph: step 3 reads it to find the source.
+        is_url = bool(URL_LINE.match(text))
         same_paragraph = (
             not is_url
             and prev is not None
@@ -148,12 +151,147 @@ def _drop_repeated_paragraphs(paragraphs: list[list[str]]) -> list[list[str]]:
     "13 January 2027 09:00 to 15:00", which is not word-for-word in the post.
     """
 
-    def norm(s: str) -> str:
-        return " ".join(s.lower().split())
+    # Exact copies first, keeping the first one. Without this, two identical paragraphs would
+    # each "appear in the rest" (in the other copy) and BOTH would be dropped below.
+    unique: list[list[str]] = []
+    for para in paragraphs:
+        if all(_norm(" ".join(para)) != _norm(" ".join(u)) for u in unique):
+            unique.append(para)
 
     kept = []
-    for i, para in enumerate(paragraphs):
-        rest = norm(" ".join(" ".join(p) for j, p in enumerate(paragraphs) if j != i))
-        if not all(norm(line) in rest for line in para):
+    for i, para in enumerate(unique):
+        rest = _norm(" ".join(" ".join(p) for j, p in enumerate(unique) if j != i))
+        if not all(_norm(line) in rest for line in para):
             kept.append(para)
     return kept
+
+
+def _norm(text: str) -> str:
+    """Lowercase, single spaces: for comparing text that may differ in case or spacing."""
+    return " ".join(text.lower().split())
+
+
+def _paragraphs(result: OcrResult) -> list[list[str]]:
+    """Step 2 without the final sentence split: noise-free paragraphs, each a list of lines."""
+    return _drop_repeated_paragraphs(_join_into_paragraphs(result))
+
+
+def _sentences(paragraphs: list[list[str]]) -> list[str]:
+    return [s for p in paragraphs if p for s in SENTENCE_END.split(" ".join(p))]
+
+
+# ─────────────────────── Step 3 + 4: where it comes from, quote cards ───────────────────────
+
+# "@varnholtwater - 9 Dec": the author line of a social post.
+HANDLE = re.compile(r"@\w+")
+# A short line this similar to a publisher name is that publisher's header, even when OCR
+# garbled it. Measured: "nholt T t Authority" vs "Varnholt Transit Authority" = 0.80; the most
+# similar real content line ("Contact: press office, Varnholt Transit Authority") = 0.69.
+HEADER_SIMILARITY = 0.75
+
+
+@dataclass(frozen=True)
+class Quote:
+    text: str  # "We will close three library branches in 2027."
+    speaker: str  # "Ilse Brandvold"
+    speaker_title: str | None  # "Mayor of Varnholt"
+
+
+@dataclass(frozen=True)
+class ImageText:
+    claims: list[str]  # sentences to fact-check, with the "where from" lines taken out
+    source_id: str | None  # set when the full URL matches a known source (FC-302 -> S-02)
+    publisher_id: str | None  # set from the source, the domain or the publisher name
+    found_by: str | None  # "url", "domain", "name" or None: how sure we are, best first
+    quote: Quote | None  # set for quote cards (FC-310 / FC-311)
+    ocr_confidence: float  # mean word confidence of the whole image (blurry-image check)
+
+
+def read_structure(
+    result: OcrResult, publishers: list[Publisher], sources: list[Source]
+) -> ImageText:
+    """Steps 3 and 4 on top of step 2: the claims of an image, its source, and its quote."""
+    paragraphs = _paragraphs(result)
+
+    # Step 3: lines that say where the image comes from. Each one is also taken OUT of the
+    # paragraphs, because "water.varnholt.example" or "@varnholtwater - 9 Dec" is not a claim.
+    found: dict[str, Source | Publisher] = {}  # "url" / "domain" / "name" -> what it found
+    for para in paragraphs:
+        for line in list(para):
+            hit = _where_from(line, publishers, sources)
+            if hit is not None:
+                kind, thing = hit
+                found.setdefault(kind, thing)  # first hit of each kind wins
+                para.remove(line)
+            elif HANDLE.search(line):  # author line of a post we can't tie to a publisher
+                para.remove(line)
+    paragraphs = [p for p in paragraphs if p]
+
+    source_id = publisher_id = found_by = None
+    for kind in ("url", "domain", "name"):  # most certain first
+        if kind in found:
+            thing = found[kind]
+            found_by = kind
+            publisher_id = thing.publisher_id
+            source_id = thing.source_id if isinstance(thing, Source) else None
+            break
+
+    # Step 4: a quote card. The big quote mark (read as "66") is the sign; step 2 dropped it as
+    # noise, so look for it in the raw lines. The last paragraph is the signature: first line
+    # the name, the rest the title. Everything before it is the quote.
+    quote = None
+    claims = _sentences(paragraphs)
+    has_quote_mark = any(line.strip() in QUOTE_GLYPHS for line in result.lines)
+    if has_quote_mark and len(paragraphs) >= 2:
+        *quote_paras, signature = paragraphs
+        quote = Quote(
+            text=" ".join(" ".join(p) for p in quote_paras),
+            speaker=signature[0],
+            speaker_title=" ".join(signature[1:]) or None,
+        )
+        claims = [quote.text]  # the quote is the claim; the signature says who it's from
+
+    return ImageText(
+        claims=claims,
+        source_id=source_id,
+        publisher_id=publisher_id,
+        found_by=found_by,
+        quote=quote,
+        ocr_confidence=result.mean_conf,
+    )
+
+
+def _clean_url(url: str) -> str:
+    """Compare URLs without scheme, "www." or trailing slash: OCR shows only what the bar shows."""
+    url = url.strip().lower()
+    url = re.sub(r"^https?://", "", url)
+    url = re.sub(r"^www\.", "", url)
+    return url.rstrip("/")
+
+
+def _where_from(
+    line: str, publishers: list[Publisher], sources: list[Source]
+) -> tuple[str, Source | Publisher] | None:
+    """If this line tells where the image comes from, return (how, what). Else None."""
+    if URL_LINE.match(line):
+        url = _clean_url(line)
+        for source in sources:
+            if _clean_url(source.url) == url:
+                return "url", source
+        domain = url.split("/")[0]
+        for publisher in publishers:
+            if _clean_url(publisher.website) == domain:
+                return "domain", publisher
+        return None
+
+    for publisher in publishers:
+        name = publisher.name.lower()
+        # The name itself, or the name followed by a @handle ("Varnholt Water Board").
+        if _norm(line) == name or (name in _norm(line) and HANDLE.search(line)):
+            return "name", publisher
+        # A garbled header: short, and very similar to the name.
+        short = len(line) <= len(publisher.name) + 5
+        similar = SequenceMatcher(None, _norm(line), name).ratio() >= HEADER_SIMILARITY
+        if short and similar:
+            return "name", publisher
+    return None
