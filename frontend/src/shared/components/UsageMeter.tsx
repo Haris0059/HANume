@@ -1,19 +1,20 @@
 import type { Usage } from '../types'
-import { PLANS, planById } from '../plans'
+import { PLANS, monthlyPrice, periodWord, planById, priceLabel, billingLabel, usagePeriod } from '../plans'
 import { Button, Icon } from './ui'
 
-/** Plan + checks used this month, with an upgrade offer underneath. Used in the side panel. */
+/** Plan + checks used in the plan's period, with an upgrade offer underneath. Used in the side panel. */
 export function UsageMeter({ usage, guest, onUpgrade }: { usage: Usage; guest: boolean; onUpgrade?: () => void }) {
   const plan = planById(usage.plan)
   const limit = usage.checks_limit
   const pct = limit ? Math.min(100, (usage.checks_used / limit) * 100) : 0
   const left = limit === null ? null : Math.max(0, limit - usage.checks_used)
   const bar = left === 0 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-500' : 'bg-gradient-to-r from-indigo-500 to-violet-500'
-  const next = PLANS.find((p) => p.price_eur_month > plan.price_eur_month)
+  const when = periodWord(usagePeriod(usage))
+  const next = PLANS.find((p) => monthlyPrice(p) > monthlyPrice(plan))
   const pitch =
     next &&
-    (next.checks_limit === null ? `${next.name}: unlimited checks + review queue` : `${next.name}: ${next.checks_limit} checks a month`) +
-      ` for €${next.price_eur_month}`
+    (next.checks_limit === null ? `${next.name}: unlimited checks + review queue` : `${next.name}: ${next.checks_limit} checks ${next.limit_period === 'day' ? 'a day' : 'a month'}`) +
+      ` for ${priceLabel(next)}${billingLabel(next)}`
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -24,7 +25,7 @@ export function UsageMeter({ usage, guest, onUpgrade }: { usage: Usage; guest: b
             {guest && <span className="text-slate-500"> · no account</span>}
           </span>
           <span className="flex-none tabular-nums text-slate-500">
-            {limit === null ? `${usage.checks_used} this month` : `${usage.checks_used} / ${limit}`}
+            {limit === null ? `${usage.checks_used} ${when}` : `${usage.checks_used} / ${limit}`}
           </span>
         </div>
         {limit !== null ? (
@@ -33,7 +34,7 @@ export function UsageMeter({ usage, guest, onUpgrade }: { usage: Usage; guest: b
               <div className={`h-full rounded-full transition-all duration-500 ${bar}`} style={{ width: `${Math.max(pct, 3)}%` }} />
             </div>
             <p className={`mt-1.5 text-xs ${left === 0 ? 'font-medium text-red-600' : 'text-slate-500'}`}>
-              {left === 0 ? 'No checks left this month' : `${left} check${left === 1 ? '' : 's'} left this month`}
+              {left === 0 ? `No checks left ${when}` : `${left} check${left === 1 ? '' : 's'} left ${when}`}
             </p>
           </>
         ) : (

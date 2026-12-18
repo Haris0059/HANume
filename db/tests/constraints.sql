@@ -20,8 +20,8 @@ INSERT INTO checks (org_id,user_id,origin,input_text,status,verdict) VALUES (1,1
 INSERT INTO users (org_id,email,password_hash,display_name) VALUES (1,'MINA@courier.example','x','dup');
 \echo '--- 7. sentence_id that does not match source + position -> must FAIL'
 INSERT INTO source_sentences (sentence_id,source_id,position,text) VALUES ('S-02#7','S-02',3,'fake');
-\echo '--- 8. override review without new verdict -> must FAIL'
-INSERT INTO reviews (check_id,reviewer_id,decision) VALUES (1,1,'override');
+\echo '--- 8. change_verdict review without a note -> must FAIL'
+INSERT INTO reviews (check_id,reviewer_id,decision) VALUES (1,1,'change_verdict');
 \echo '--- 9. a valid full check -> must SUCCEED (then rolled back)'
 BEGIN;
 INSERT INTO checks (org_id,user_id,tip_id,origin,input_text,status,verdict,needs_review,review_reason)
@@ -31,5 +31,8 @@ INSERT INTO evidence (claim_id,sentence_id,stance,decided_by,counted,reason,matc
   SELECT max(id),'S-02#1','contradicts','rules',true,'Claim says 40%, S-02#1 says 4 percent',0.61 FROM check_claims;
 SELECT c.tip_id, c.verdict, e.sentence_id, sc.text AS quote, sc.publisher, e.reason
 FROM checks c JOIN check_claims cc ON cc.check_id=c.id JOIN evidence e ON e.claim_id=cc.id JOIN sentence_context sc USING (sentence_id);
-SELECT name, checks_this_month FROM org_usage WHERE org_id=1;
 ROLLBACK;
+\echo '--- 10. check with both a user and a guest ID -> must FAIL'
+INSERT INTO checks (org_id,user_id,guest_id,origin,input_text) VALUES (1,1,'g1','web','t');
+\echo '--- 11. guest check without a guest ID -> must FAIL'
+INSERT INTO checks (origin,input_text) VALUES ('web','t');

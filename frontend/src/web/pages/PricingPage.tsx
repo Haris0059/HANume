@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, USING_FAKE_API } from '../../shared/api'
 import { useAuth } from '../../shared/auth'
-import { PLANS, planById } from '../../shared/plans'
+import { PLANS, billingLabel, monthlyPrice, periodWord, planById, priceLabel, usagePeriod } from '../../shared/plans'
 import { Button, ErrorText, HeroTitle, Icon, SectionTitle } from '../../shared/components/ui'
 import type { Plan, PlanId } from '../../shared/types'
 import { go } from '../router'
@@ -18,12 +18,12 @@ function CurrentPlan() {
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">Your plan</p>
         <p className="text-2xl font-semibold text-slate-900">
-          {plan.name} <span className="text-base font-normal text-slate-500">· €{plan.price_eur_month} / month</span>
+          {plan.name} <span className="text-base font-normal text-slate-500">· {priceLabel(plan)}{billingLabel(plan)}</span>
         </p>
       </div>
       <div className="min-w-[200px] flex-1">
         <div className="flex justify-between text-sm">
-          <span className="text-slate-600">Checks this month</span>
+          <span className="text-slate-600">Checks {periodWord(usagePeriod(usage))}</span>
           <span className="font-medium tabular-nums text-slate-900">{limit === null ? `${usage.checks_used} · unlimited` : `${usage.checks_used} / ${limit}`}</span>
         </div>
         {limit !== null && (
@@ -60,7 +60,7 @@ export function PricingPage() {
     }
   }
 
-  const currentPrice = user ? planById(user.plan).price_eur_month : null
+  const currentPrice = user ? monthlyPrice(planById(user.plan)) : null
   // Highlight: the user's own plan; for guests, the plan we recommend.
   const highlighted: PlanId = user ? user.plan : 'pro'
 
@@ -72,11 +72,11 @@ export function PricingPage() {
 
       <CurrentPlan />
 
-      <div className="mt-8 grid gap-5 md:grid-cols-3">
+      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((p) => {
           const current = user?.plan === p.id
           const lit = p.id === highlighted
-          const upgrade = currentPrice !== null && p.price_eur_month > currentPrice
+          const upgrade = currentPrice !== null && monthlyPrice(p) > currentPrice
           let label: string
           if (current) label = 'Your current plan'
           else if (busy === p.id) label = 'Switching…'
@@ -100,8 +100,8 @@ export function PricingPage() {
               <SectionTitle>{p.name}</SectionTitle>
               <p className="text-sm text-slate-500">{p.for_who}</p>
               <p className="mt-4">
-                <span className="text-4xl font-bold tracking-tight">€{p.price_eur_month}</span>
-                <span className="text-sm text-slate-500"> / month</span>
+                <span className="text-4xl font-bold tracking-tight">{priceLabel(p)}</span>
+                <span className="text-sm text-slate-500">{billingLabel(p)}</span>
               </p>
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700">
                 {p.features.map((f) => (

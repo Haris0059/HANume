@@ -1,22 +1,33 @@
 """Every endpoint. Each one: read input, call db.py or the engine, return a model."""
 
+from io import BytesIO
+from pathlib import Path
+from typing import Annotated
+from uuid import uuid4
+
 import psycopg
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
+from PIL import Image, UnidentifiedImageError
 
 from app import db
-from app.auth import CurrentUser, check_password, create_token, hash_password
+from app.auth import CurrentUser, UserOrGuest, check_password, create_token, hash_password
 from app.config import get_settings
+from app.engine.check import check_image
 from app.engine.facts import split_claims
 from app.models import (
-    BillingOut,
-    CheckIn,
     CheckOut,
+    ChoosePlanIn,
     ClaimOut,
+    ImageFindingOut,
     LoginIn,
+    PlanOut,
     RegisterIn,
+    ReviewIn,
+    ReviewOut,
     SourceOut,
     TipOut,
     TokenOut,
+    UsageOut,
     UserOut,
 )
 
@@ -31,13 +42,19 @@ def health() -> dict:
 # Auth
 
 
+def _with_usage(user: dict) -> dict:
+    """The User the frontend expects: account + plan + checks used in the current period."""
+    return {**user, **db.usage(user["plan_id"], user["org_id"], None)}
+
+
 @router.post("/auth/register", response_model=TokenOut, status_code=201)
 def register(body: RegisterIn):
+    name = body.display_name or body.email.split("@")[0]
     try:
-        user_id = db.create_user(body.email, hash_password(body.password), body.display_name)
+        user_id = db.create_user(body.email, hash_password(body.password), name)
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "Email already registered") from None
-    return {"token": create_token(user_id), "user": db.user_by_id(user_id)}
+    return {"token": create_token(user_id), "user": _with_usage(db.user_by_id(user_id))}
 
 
 @router.post("/auth/login", response_model=TokenOut)
@@ -45,12 +62,12 @@ def login(body: LoginIn):
     user = db.user_by_email(body.email)
     if user is None or not check_password(body.password, user["password_hash"]):
         raise HTTPException(401, "Wrong email or password")
-    return {"token": create_token(user["id"]), "user": user}
+    return {"token": create_token(user["id"]), "user": _with_usage(user)}
 
 
 @router.get("/auth/me", response_model=UserOut)
 def me(user: CurrentUser):
-    return user
+    return _with_usage(user)
 
 
 # Reference data
@@ -66,29 +83,251 @@ def tips(_: CurrentUser):
     return db.tips()
 
 
-@router.get("/api/billing", response_model=BillingOut)
-def billing(user: CurrentUser):
-    return db.billing(user["org_id"])
+# Plans and usage
+
+GuestId = Annotated[str | None, Header(alias="X-Guest-Id", max_length=64)]
+
+
+@router.get("/api/plans", response_model=list[PlanOut])
+def plans():
+    return [{**p, "id": p["plan_id"]} for p in db.plans()]
+
+
+@router.get("/api/usage", response_model=UsageOut)
+def usage(user: UserOrGuest, guest_id: GuestId = None):
+    if user is not None:
+        return db.usage(user["plan_id"], user["org_id"], None)
+    if not guest_id:
+        raise HTTPException(401, "Log in or send X-Guest-Id")
+    return db.usage("free", None, guest_id)
+
+
+@router.post("/api/billing/plan", response_model=UserOut)
+def choose_plan(body: ChoosePlanIn, user: CurrentUser):
+    """No real payment in the hackathon: the plan just switches."""
+    plan = db.plan(body.plan)
+    if plan is None:
+        raise HTTPException(422, f"Unknown plan: {body.plan}")
+    db.set_plan(user, plan["plan_id"], plan["has_review_queue"])
+    return _with_usage(db.user_by_id(user["id"]))
+
+
+def _check_limit(user: dict | None, guest_id: str | None, has_image: bool) -> None:
+    """402 when the plan's checks (or image checks) for this period are used up."""
+    plan_id = user["plan_id"] if user else "free"
+    u = db.usage(plan_id, user["org_id"] if user else None, guest_id)
+    when = "today" if u["period"] == "day" else "this month"
+    name = db.plan(plan_id)["name"]
+    more = (
+        " Pick a bigger plan for more." if user else " Create an account and pick a plan for more."
+    )
+    if u["checks_limit"] is not None and u["checks_used"] >= u["checks_limit"]:
+        raise HTTPException(
+            402, f"You have used all {u['checks_limit']} checks of the {name} plan {when}.{more}"
+        )
+    images_full = u["image_checks_limit"] is not None and (
+        u["image_checks_used"] >= u["image_checks_limit"]
+    )
+    if has_image and images_full:
+        raise HTTPException(
+            402,
+            f"You have used all {u['image_checks_limit']} image checks of the {name} plan "
+            f"{when}.{more}",
+        )
 
 
 # Checks
 
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+IMAGE_SUFFIX = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp", "GIF": ".gif"}
+REVIEWER_ROLES = {"reviewer", "admin"}
+
 
 @router.post("/api/checks", response_model=CheckOut)
-def create_check(body: CheckIn, _: CurrentUser):
+def create_check(
+    user: UserOrGuest,
+    guest_id: GuestId = None,
+    text: Annotated[str | None, Form()] = None,
+    image: Annotated[UploadFile | None, File()] = None,
+    image_url: Annotated[str | None, Form()] = None,
+    page_url: Annotated[str | None, Form()] = None,
+):
     """
-    Shell: splits the text into claims, but matching is not built yet. Every claim comes back
-    as "no evidence, needs review", in the final JSON shape, so the frontend can build on it.
+    Text and/or an uploaded image, from a logged-in user or a guest (Free plan). The image goes
+    through OCR, source detection and the pixel diff. Claim matching is not built yet: every
+    claim comes back as "no evidence, needs review".
     """
-    claims = [
-        ClaimOut(claim=c, verdict="no_evidence", reasons=["Matching not built yet"], evidence=[])
-        for c in split_claims(body.text)
-    ]
-    return CheckOut(
-        id=None,
-        status="done",
-        verdict="no_evidence",
-        needs_review=True,
-        review_reason="Matching engine not built yet",
-        claims=claims,
+    text = (text or "").strip() or None
+    if image_url and image is None:
+        # Fetching a URL the browser gave us means the server loads any address it is told to;
+        # that needs an allow-list first. The web app uploads the file instead.
+        raise HTTPException(422, "Checking an image by its web address is not supported yet")
+    if text is None and image is None:
+        raise HTTPException(422, "Send text, an image, or both")
+    if user is None and not guest_id:
+        raise HTTPException(401, "Log in or send X-Guest-Id")
+    _check_limit(user, guest_id, image is not None)
+
+    s = get_settings()
+    claims = [_unmatched(c) for c in split_claims(text)] if text else []
+    findings: list[dict] = []
+    reasons = ["Matching engine not built yet"]
+    transcript = image_path = ocr_confidence = None
+
+    if image is not None:
+        saved = _save_upload(image, s.storage_dir / "uploads")
+        image_path = f"uploads/{saved.name}"
+        publishers, sources = db.reference()
+        result = check_image(
+            saved, publishers, sources, s.pack_dir, s.storage_dir / "overlays" / saved.name
+        )
+        transcript = result.transcript
+        ocr_confidence = result.text.ocr_confidence
+        claims += [_unmatched(c) for line in result.text.claims for c in split_claims(line)]
+        for f in result.findings:
+            findings.append(
+                {
+                    "kind": f.kind,
+                    "detail": f.detail,
+                    "source_id": f.source_id,
+                    "regions": [
+                        {"x": r.x, "y": r.y, "w": r.w, "h": r.h, "words": r.words, "moved": r.moved}
+                        for r in f.regions
+                    ],
+                    "overlay_path": f.overlay and f"overlays/{f.overlay.name}",
+                }
+            )
+        if result.findings:
+            reasons.insert(0, "The screenshot differs from the published page")
+        if result.skipped:
+            reasons.append(f"Pixel diff skipped: {result.skipped}")
+
+    check_id = db.save_check(
+        {
+            "org_id": user["org_id"] if user else None,
+            "user_id": user["id"] if user else None,
+            "guest_id": None if user else guest_id,
+            "origin": "extension" if page_url else "web",
+            "input_text": text,
+            "image_path": image_path,
+            "page_url": page_url,
+            "transcript": transcript,
+            "ocr_confidence": ocr_confidence,
+            "verdict": "no_evidence",
+            "needs_review": True,
+            "review_reason": "; ".join(reasons),
+        },
+        claims,
+        findings,
     )
+    return _check_out(db.check_by_id(check_id))
+
+
+@router.get("/api/checks", response_model=list[CheckOut])
+def list_checks(user: CurrentUser, needs_review: bool = False):
+    """Your own checks, or with needs_review=true the review queue of your organisation."""
+    if needs_review:
+        rows = db.review_queue(user["org_id"]) if user["role"] in REVIEWER_ROLES else []
+    else:
+        rows = db.user_checks(user["id"])
+    return [_check_out(r) for r in rows]
+
+
+@router.get("/api/checks/{check_id}", response_model=CheckOut)
+def get_check(check_id: int, user: CurrentUser):
+    return _check_out(_visible_check(check_id, user))
+
+
+@router.post("/api/checks/{check_id}/review", response_model=CheckOut)
+def review_check(check_id: int, body: ReviewIn, user: CurrentUser):
+    if user["role"] not in REVIEWER_ROLES:
+        raise HTTPException(403, "Only reviewers can review checks")
+    _visible_check(check_id, user)
+    note = body.note.strip()
+    if body.decision == "change_verdict" and not note:
+        raise HTTPException(422, "Say in the note what the verdict should be and why")
+    db.add_review(check_id, user["id"], body.decision, note)
+    return _check_out(db.check_by_id(check_id))
+
+
+def _visible_check(check_id: int, user: dict) -> dict:
+    """Your own check, or any check of your organisation if you are a reviewer. Else 404."""
+    row = db.check_by_id(check_id)
+    mine = row is not None and row["user_id"] == user["id"]
+    reviewer = (
+        row is not None and user["role"] in REVIEWER_ROLES and row["org_id"] == user["org_id"]
+    )
+    if not (mine or reviewer):
+        raise HTTPException(404, "Check not found")
+    return row
+
+
+def _file_url(path: str | None) -> str | None:
+    return path and f"{get_settings().public_url}/files/{path}"
+
+
+def _check_out(row: dict) -> CheckOut:
+    review = None
+    if row["decision"]:
+        review = ReviewOut(
+            decision=row["decision"],
+            note=row["note"],
+            reviewer_email=row["reviewer_email"],
+            created_at=row["reviewed_at"],
+        )
+    return CheckOut(
+        id=row["id"],
+        created_at=row["created_at"],
+        status=row["status"],
+        input_text=row["input_text"],
+        image_url=_file_url(row["image_path"]),
+        verdict=row["verdict"],
+        needs_review=row["needs_review"],
+        review_reason=row["review_reason"],
+        transcript=row["transcript"],
+        claims=[
+            ClaimOut(
+                claim=c["claim_text"],
+                verdict=c["verdict"],
+                reasons=c["reasons"],
+                evidence=[],
+                unclear=c["unclear"],
+            )
+            for c in row["claims"]
+        ],
+        image_findings=[
+            ImageFindingOut(
+                kind=f["kind"], detail=f["detail"], overlay_url=_file_url(f["overlay_path"])
+            )
+            for f in row["findings"]
+        ],
+        review=review,
+    )
+
+
+def _unmatched(claim: str) -> dict:
+    return {
+        "claim": claim,
+        "verdict": "no_evidence",
+        "reasons": ["Matching not built yet"],
+        "unclear": None,
+    }
+
+
+def _save_upload(upload: UploadFile, folder: Path) -> Path:
+    """Store an uploaded image under a random name. Only real images, at most 10 MB."""
+    data = upload.file.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "Image is larger than 10 MB")
+    try:
+        with Image.open(BytesIO(data)) as img:
+            img.verify()
+            kind = img.format
+    except (UnidentifiedImageError, OSError, SyntaxError):
+        raise HTTPException(422, "That file is not an image") from None
+    if kind not in IMAGE_SUFFIX:
+        raise HTTPException(422, f"Image type {kind} is not supported (PNG, JPEG, WEBP, GIF)")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{uuid4().hex}{IMAGE_SUFFIX[kind]}"
+    path.write_bytes(data)
+    return path

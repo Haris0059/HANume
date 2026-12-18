@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api } from '../shared/api'
 import { onChecksChanged } from '../shared/events'
 import { useAuth } from '../shared/auth'
-import { planById } from '../shared/plans'
+import { periodWord, planById, usagePeriod } from '../shared/plans'
 import { ButtonLink, Icon, Logo } from '../shared/components/ui'
 import { go } from './router'
 
@@ -70,11 +70,12 @@ function UsagePill() {
   const limit = usage.checks_limit
   const pct = limit ? Math.min(100, (usage.checks_used / limit) * 100) : 0
   const low = limit !== null && usage.checks_used >= limit * 0.8
-  const label = limit === null ? `${usage.checks_used} this month` : `${usage.checks_used} / ${limit}`
+  const when = periodWord(usagePeriod(usage))
+  const label = limit === null ? `${usage.checks_used} ${when}` : `${usage.checks_used} / ${limit}`
   return (
     <a
       href="#/pricing"
-      title={`${plan.name} plan${user ? '' : ' (no account)'}: ${label} checks this month. Click to see plans.`}
+      title={`${plan.name} plan${user ? '' : ' (no account)'}: ${label} checks ${when}. Click to see plans.`}
       className="group flex items-center gap-2.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3.5 text-sm transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
       <span className="font-semibold text-slate-800 group-hover:text-indigo-700">{plan.name}</span>

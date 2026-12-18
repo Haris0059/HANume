@@ -46,6 +46,16 @@ def current_user(
 CurrentUser = Annotated[dict, Depends(current_user)]
 
 
+def optional_user(
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> dict | None:
+    """The logged-in user, or None for a guest (the frontend sends X-Guest-Id instead)."""
+    return None if creds is None else current_user(creds)
+
+
+UserOrGuest = Annotated[dict | None, Depends(optional_user)]
+
+
 def require_role(*roles: str):
     def check(user: CurrentUser) -> dict:
         if user["role"] not in roles:

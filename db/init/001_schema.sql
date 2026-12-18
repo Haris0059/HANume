@@ -59,13 +59,20 @@ CREATE TABLE tips (
 
 -- Accounts and billing
 
+-- Prices and limits from docs/pricing.md (team assumptions, not market data).
 CREATE TABLE plans (
-    plan_id            TEXT PRIMARY KEY,                  -- free / school / newsroom
+    plan_id            TEXT PRIMARY KEY,                  -- free / pro / newsroom / school
     name               TEXT NOT NULL,
-    price_eur_month    NUMERIC(8,2) NOT NULL CHECK (price_eur_month >= 0),
-    checks_per_month   INT CHECK (checks_per_month > 0),  -- NULL = unlimited
-    reviewer_seats     INT NOT NULL CHECK (reviewer_seats >= 0),
-    has_review_queue   BOOLEAN NOT NULL
+    price_eur          NUMERIC(8,2) NOT NULL CHECK (price_eur >= 0),
+    billing_period     TEXT NOT NULL CHECK (billing_period IN ('month', 'year')),
+    checks_limit       INT CHECK (checks_limit > 0),      -- NULL = unlimited
+    image_checks_limit INT CHECK (image_checks_limit > 0),-- part of checks_limit; NULL = no extra cap
+    limit_period       TEXT NOT NULL CHECK (limit_period IN ('day', 'month')),  -- Free counts per day
+    reviewer_seats     INT CHECK (reviewer_seats >= 0),   -- NULL = every member
+    has_review_queue   BOOLEAN NOT NULL,
+    sort_order         INT NOT NULL,
+    for_who            TEXT NOT NULL,
+    features           TEXT[] NOT NULL
 );
 
 -- Who pays: a school, a newsroom or a platform. Limits apply per organisation.
@@ -94,8 +101,9 @@ CREATE UNIQUE INDEX users_email_lower_idx ON users (lower(email));
 -- One check = one thing a user asked us to check (text, image, or both).
 CREATE TABLE checks (
     id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    org_id         BIGINT NOT NULL REFERENCES organizations,
-    user_id        BIGINT NOT NULL REFERENCES users,
+    org_id         BIGINT REFERENCES organizations,       -- NULL for a guest
+    user_id        BIGINT REFERENCES users,               -- NULL for a guest
+    guest_id       TEXT,                                  -- random browser ID (X-Guest-Id), Free plan
     tip_id         TEXT REFERENCES tips,                  -- set when the check runs on a pack tip
     origin         TEXT NOT NULL CHECK (origin IN ('extension', 'web', 'tip')),
     input_text     TEXT,
@@ -111,10 +119,13 @@ CREATE TABLE checks (
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
     finished_at    TIMESTAMPTZ,
     CONSTRAINT check_has_input         CHECK (input_text IS NOT NULL OR image_path IS NOT NULL),
+    CONSTRAINT user_or_guest           CHECK ((user_id IS NOT NULL AND org_id IS NOT NULL AND guest_id IS NULL)
+                                              OR (user_id IS NULL AND org_id IS NULL AND guest_id IS NOT NULL)),
     CONSTRAINT done_check_has_verdict  CHECK (status <> 'done' OR verdict IS NOT NULL),
     CONSTRAINT review_has_reason       CHECK (NOT needs_review OR review_reason IS NOT NULL)  -- always say why a person must look
 );
 CREATE INDEX checks_org_month_idx    ON checks (org_id, created_at);   -- usage count for billing
+CREATE INDEX checks_guest_idx         ON checks (guest_id, created_at) WHERE guest_id IS NOT NULL;
 CREATE INDEX checks_review_queue_idx ON checks (org_id, created_at) WHERE needs_review;
 
 -- A tip can contain several claims (FC-309: "12 e-buses AND free student travel").
@@ -125,6 +136,7 @@ CREATE TABLE check_claims (
     claim_text  TEXT NOT NULL,
     verdict     TEXT CHECK (verdict IN ('supported', 'contradicted', 'no_evidence')),
     unclear     TEXT,                                     -- e.g. "date 04/03 is ambiguous"
+    reasons     TEXT[] NOT NULL DEFAULT '{}',             -- why this verdict, in plain words
     UNIQUE (check_id, position)
 );
 
@@ -156,11 +168,11 @@ CREATE TABLE reviews (
     id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     check_id     BIGINT NOT NULL REFERENCES checks ON DELETE CASCADE,
     reviewer_id  BIGINT NOT NULL REFERENCES users,
-    decision     TEXT NOT NULL CHECK (decision IN ('confirm', 'override')),
+    decision     TEXT NOT NULL CHECK (decision IN ('confirm', 'change_verdict', 'send_to_reporter')),
     new_verdict  TEXT CHECK (new_verdict IN ('supported', 'contradicted', 'mixed', 'no_evidence')),
-    note         TEXT,
+    note         TEXT NOT NULL DEFAULT '',
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT override_has_verdict CHECK (decision = 'confirm' OR new_verdict IS NOT NULL)
+    CONSTRAINT change_has_note CHECK (decision <> 'change_verdict' OR note <> '')  -- say what is wrong
 );
 
 -- Every call the product makes to an AI model: what we asked, what came back. Lets us explain any result.
@@ -179,15 +191,6 @@ CREATE TABLE ai_calls (
 
 
 -- Views
-
--- Checks used this calendar month vs. the plan limit, per organisation.
-CREATE VIEW org_usage AS
-SELECT o.id AS org_id, o.name, p.plan_id, p.checks_per_month,
-       count(c.id) FILTER (WHERE c.created_at >= date_trunc('month', now())) AS checks_this_month
-FROM organizations o
-JOIN plans p USING (plan_id)
-LEFT JOIN checks c ON c.org_id = o.id
-GROUP BY o.id, p.plan_id;
 
 -- Sentences with their source and publisher: what the matcher and the API read.
 CREATE VIEW sentence_context AS
