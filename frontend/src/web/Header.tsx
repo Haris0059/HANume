@@ -3,7 +3,7 @@ import { api } from '../shared/api'
 import { onChecksChanged } from '../shared/events'
 import { useAuth } from '../shared/auth'
 import { periodWord, planById, usagePeriod } from '../shared/plans'
-import { ButtonLink, Icon, Logo } from '../shared/components/ui'
+import { ButtonLink, Icon, Logo, PRESS } from '../shared/components/ui'
 import { go } from './router'
 
 /** Same width and side padding as <main>, so the header lines up with the page. */
@@ -55,7 +55,7 @@ function NavLink({ to, icon, active, children, badge }: { to: string; icon: keyo
       {!!badge && <span className="rounded-full bg-amber-500 px-1.5 py-px text-xs font-semibold text-white">{badge}</span>}
       {/* underline: full when active, grows in on hover */}
       <span
-        className={`absolute inset-x-3 bottom-0 h-0.5 origin-center rounded-full transition-transform duration-300 ease-out ${
+        className={`absolute inset-x-3 bottom-0 h-0.5 origin-center rounded-full transition-transform duration-300 ${
           active ? 'scale-x-100 bg-indigo-600' : 'scale-x-0 bg-slate-300 group-hover:scale-x-100'
         }`}
       />
@@ -76,7 +76,7 @@ function UsagePill() {
     <a
       href="#/pricing"
       title={`${plan.name} plan${user ? '' : ' (no account)'}: ${label} checks ${when}. Click to see plans.`}
-      className="group flex items-center gap-2.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3.5 text-sm transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      className={`group flex items-center gap-2.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3.5 text-sm ${PRESS} hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
     >
       <span className="font-semibold text-slate-800 group-hover:text-indigo-700">{plan.name}</span>
       {limit !== null && (
@@ -108,7 +108,7 @@ function AccountMenu() {
 
   if (!user) return null
   const item =
-    'flex w-full items-center rounded-md px-3 py-2 text-left text-sm text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900'
+    'flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900'
   return (
     <div ref={ref} className="relative">
       <button
@@ -116,7 +116,7 @@ function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         title={user.email}
-        className="flex items-center gap-1 rounded-full py-1 pl-1 pr-2 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className={`flex items-center gap-1 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100 ${PRESS} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold uppercase text-white">{user.email[0]}</span>
         <svg viewBox="0 0 20 20" className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="currentColor" aria-hidden="true">
@@ -199,7 +199,7 @@ export function Header({ page }: { page: string }) {
             <UsagePill />
           </div>
           {user && user.plan === 'free' && page !== 'pricing' && (
-            <ButtonLink href="#/pricing" variant="upgrade" className="duration-500">
+            <ButtonLink href="#/pricing" variant="upgrade">
               <Icon name="sparkle" className="h-4 w-4" />
               Upgrade
             </ButtonLink>

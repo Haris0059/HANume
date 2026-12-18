@@ -67,6 +67,7 @@ Add a row whenever you decide something. Newest at the bottom.
 | D52 | 2026-12-18 | A check of a post with a contradicted setting and an unconfirmed quote is "contradicted" overall, sent to review, with the quote shown as no evidence | Something in the post is shown false by a sentence; the quote is never called false. Team to confirm if the banner should say "unclear" instead | Haris (pending team) |
 | D53 | 2026-12-18 | DB pool checks each connection before use | After a DB restart every request failed with 500 until the backend restarted | Haris |
 | D54 | 2026-12-18 | Backend plans = Anel's frontend list (D45, D47): Newsroom up to 10 seats, Enterprise €29/seat/month, Education €499/year (id stays `school`). Enterprise and Education can't be switched to through the API (422, sold by invoice) | The frontend reads prices and limits from `GET /api/plans`, so the seed must match it; invoice plans are set up by us, the frontend already hides the switch | Haris |
+| D55 | 2026-12-18 | Apple-style UI rules: one solid indigo accent, no gradients; every clickable uses `PRESS`/`PRESS_ENABLED` from `ui.tsx` (scale 0.97, 100 ms in, 200 ms out, no hover lift); Apple easing is the Tailwind default; controls and images `rounded-lg`; small section labels use `eyebrowClass` | Buttons had six different press behaviours and leftover gradients next to Anel's flat design; one shared rule keeps web and extension the same | Haris |
 
 ## AI tool use
 

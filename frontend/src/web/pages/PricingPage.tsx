@@ -32,7 +32,7 @@ function CurrentPlan() {
         </div>
         {limit !== null && (
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500" style={{ width: `${Math.max(pct, 3)}%` }} />
+            <div className="h-full rounded-full bg-indigo-500 transition-all duration-500" style={{ width: `${Math.max(pct, 3)}%` }} />
           </div>
         )}
       </div>

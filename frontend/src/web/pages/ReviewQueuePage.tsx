@@ -95,7 +95,7 @@ function ReviewForm({ check, onDone }: { check: CheckResult; onDone: () => void 
       {DECISIONS.map((d) => (
         <label
           key={d.id}
-          className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm transition-all duration-200 ${decision === d.id ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
+          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors duration-200 ${decision === d.id ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
         >
           <input type="radio" name="decision" className="accent-indigo-600" checked={decision === d.id} onChange={() => setDecision(d.id)} />
           {d.label}
@@ -107,7 +107,7 @@ function ReviewForm({ check, onDone }: { check: CheckResult; onDone: () => void 
         required={decision === 'change_verdict'}
         rows={2}
         placeholder="Note (why, which source, what the reporter should look at)"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow duration-200 hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100"
       />
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={busy}>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../../shared/auth'
 import { CheckedResults } from '../../shared/components/CheckedResults'
 import { CheckForm, type Checked, type Prefill } from '../../shared/components/CheckForm'
-import { PageTitle } from '../../shared/components/ui'
+import { PageTitle, eyebrowClass } from '../../shared/components/ui'
 import { go } from '../router'
 
 // Claims from data/sample-pack/claims.csv, to try the product with one click.
@@ -46,7 +46,7 @@ export function NewCheckPage() {
         <div className="space-y-10 lg:pr-10">
           <CheckForm large onResults={setResults} onUpgrade={() => go('pricing')} prefill={prefill} />
           <section>
-            <h2 className="border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Try an example</h2>
+            <h2 className={`border-b border-slate-200 pb-2 ${eyebrowClass} text-slate-500`}>Try an example</h2>
             <ul className="divide-y divide-slate-100">
               {EXAMPLES.map((t) => (
                 <li key={t}>
@@ -81,7 +81,7 @@ export function NewCheckPage() {
                   </li>
                 ))}
               </ol>
-              <h3 className="mt-10 border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">What the verdicts mean</h3>
+              <h3 className={`mt-10 border-b border-slate-200 pb-2 ${eyebrowClass} text-slate-500`}>What the verdicts mean</h3>
               <dl className="mt-1 grid gap-x-8 sm:grid-cols-2">
                 {[
                   ['bg-emerald-600', 'Supported', 'a source says the same'],

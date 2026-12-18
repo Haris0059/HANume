@@ -4,13 +4,14 @@ import { USING_FAKE_API } from '../api'
 type Variant = 'primary' | 'secondary' | 'ghost' | 'soft' | 'upgrade'
 type Size = 'sm' | 'md' | 'lg'
 
-// Shared motion for everything clickable: colour fade, a 1px lift on hover, a small press on click,
-// and a visible focus ring for keyboard users. Movement is skipped when the OS asks for reduced motion.
-const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 ease-out ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' +
-  'disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ' +
-  'motion-safe:enabled:hover:-translate-y-px motion-safe:enabled:active:translate-y-0 motion-safe:enabled:active:scale-[0.97]'
+// Apple-style press for everything clickable: shrinks fast when pressed (100 ms), springs back slower (200 ms).
+// No lift on hover, only a colour change. Movement is skipped when the OS asks for reduced motion.
+export const PRESS = 'transition duration-200 active:duration-100 motion-safe:active:scale-[0.97]'
+/** The same press for controls that can be disabled: a disabled button does not move. */
+export const PRESS_ENABLED = 'transition duration-200 active:duration-100 motion-safe:enabled:active:scale-[0.97]'
+export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2'
+
+const BASE = `inline-flex select-none items-center justify-center gap-2 rounded-lg font-medium ${FOCUS} disabled:cursor-not-allowed aria-disabled:cursor-not-allowed`
 const VARIANT: Record<Variant, string> = {
   primary:
     'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30 ' +
@@ -19,9 +20,8 @@ const VARIANT: Record<Variant, string> = {
     'border border-slate-300 bg-white text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50 hover:shadow ' +
     'disabled:text-slate-400 disabled:hover:bg-white',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-  upgrade:
-    'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-[length:200%_100%] bg-left text-white shadow-md shadow-violet-500/30 ' +
-    'hover:bg-right hover:shadow-lg hover:shadow-violet-500/40',
+  // Same solid accent as primary, with the sparkle icon to mark it; no gradients anywhere.
+  upgrade: 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30',
   soft: 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200 hover:bg-indigo-100 hover:ring-indigo-300',
 }
 const SIZE: Record<Size, string> = { sm: 'px-2.5 py-1.5 text-xs', md: 'px-4 py-2 text-sm', lg: 'px-5 py-2.5 text-[15px]' }
@@ -29,12 +29,12 @@ const SIZE: Record<Size, string> = { sm: 'px-2.5 py-1.5 text-xs', md: 'px-4 py-2
 export const buttonClass = (variant: Variant = 'primary', size: Size = 'md') => `${BASE} ${VARIANT[variant]} ${SIZE[size]}`
 
 export function Button({ variant = 'primary', size = 'md', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
-  return <button {...p} className={`${buttonClass(variant, size)} ${className}`} />
+  return <button {...p} className={`${buttonClass(variant, size)} ${PRESS_ENABLED} ${className}`} />
 }
 
 /** A link that looks like a button (same motion). */
 export function ButtonLink({ variant = 'primary', size = 'md', className = '', ...p }: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; size?: Size }) {
-  return <a {...p} className={`${buttonClass(variant, size)} motion-safe:hover:-translate-y-px motion-safe:active:scale-[0.97] ${className}`} />
+  return <a {...p} className={`${buttonClass(variant, size)} ${PRESS} ${className}`} />
 }
 
 /** Square button with only an icon; `label` is the tooltip and the screen-reader name. */
@@ -44,7 +44,7 @@ export function IconButton({ label, children, className = '', ...p }: ButtonHTML
       {...p}
       title={label}
       aria-label={label}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-all duration-200 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 motion-safe:active:scale-90 ${className}`}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${FOCUS} ${PRESS} ${className}`}
     >
       {children}
     </button>
@@ -139,7 +139,7 @@ export function Spinner() {
 }
 
 // ---------- Type scale (use these instead of picking sizes per page) ----------
-// hero 3xl/bold · page title 2xl/semibold · section 1.125rem lg/semibold · body sm · meta xs
+// hero 3xl/bold · page title 2xl/semibold · section lg/semibold · body sm · meta xs · eyebrow xs/uppercase
 
 export function HeroTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <h1 className={`text-3xl font-bold tracking-tight text-slate-900 ${className}`}>{children}</h1>
@@ -157,6 +157,9 @@ export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactN
 export function SectionTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <h2 className={`text-lg font-semibold text-slate-900 ${className}`}>{children}</h2>
 }
+
+/** Small uppercase label above a section ("Details", "Our verdict"). Colour can be overridden. */
+export const eyebrowClass = 'text-xs font-semibold uppercase tracking-wider'
 
 /** Shield with a check mark + wordmark. */
 export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
