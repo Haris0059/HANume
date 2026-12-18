@@ -110,12 +110,20 @@ def usage(user: UserOrGuest, guest_id: GuestId = None):
     return db.usage("free", None, guest_id)
 
 
+# Enterprise (yearly contract, 11+ seats) and Education are set up by us, not switched in the app.
+INVOICE_PLANS = {"enterprise", "school"}
+
+
 @router.post("/api/billing/plan", response_model=UserOut)
 def choose_plan(body: ChoosePlanIn, user: CurrentUser):
     """No real payment in the hackathon: the plan just switches."""
     plan = db.plan(body.plan)
     if plan is None:
         raise HTTPException(422, f"Unknown plan: {body.plan}")
+    if plan["plan_id"] in INVOICE_PLANS:
+        raise HTTPException(
+            422, f"The {plan['name']} plan is sold by invoice: contact us to set it up"
+        )
     db.set_plan(user, plan["plan_id"], plan["has_review_queue"])
     return _with_usage(db.user_by_id(user["id"]))
 
